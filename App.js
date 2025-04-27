@@ -1,11 +1,61 @@
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import Splash from './components/SplashScreen';
+import Login from './components/Login';
+import Dashboard from './pages/Dashboard';
+
+// Mantener el splash visible mientras cargamos los recursos
+SplashScreen.preventAutoHideAsync();
 
 export default function App() {
+  const [isReady, setIsReady] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    async function prepare() {
+      try {
+        // Simular tiempo de carga
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        // Cuando todo esté listo, ocultar el splash screen
+        await SplashScreen.hideAsync();
+        setIsReady(true);
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    prepare();
+  }, []);
+
+  const handleLogin = (username, password) => {
+    // Aquí implementarías la lógica real de autenticación
+    setIsLoggedIn(true);
+  };
+
+  const handleRegister = (userData) => {
+    // Aquí implementarías la lógica real de registro
+    setIsLoggedIn(true);
+  };
+
+  if (!isReady) {
+    return <Splash />;
+  }
+
   return (
     <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
+      <View style={styles.content}>
+        {!isLoggedIn ? (
+          <Login onLogin={handleLogin} onRegister={handleRegister} />
+        ) : (
+          <Dashboard />
+        )}
+        <StatusBar style="auto" />
+      </View>
+      <Footer />
     </View>
   );
 }
@@ -14,7 +64,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  content: {
+    flex: 1,
   },
 });
