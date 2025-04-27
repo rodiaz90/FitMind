@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 const Header = ({ isLoggedIn }) => {
   const [menuVisible, setMenuVisible] = useState(false);
   const slideAnim = useRef(new Animated.Value(-300)).current;
+  const [isPressed, setIsPressed] = useState(false);
 
   const toggleMenu = () => {
     const toValue = menuVisible ? -300 : 0;
@@ -32,8 +33,17 @@ const Header = ({ isLoggedIn }) => {
           />
         </Pressable>
 
-        <Pressable style={styles.logoutButton}>
-          <Text style={styles.logoutText}>Cerrar Sesión</Text>
+        <Pressable 
+          style={[styles.logoutButton, isPressed && styles.logoutButtonPressed]}
+          onPressIn={() => setIsPressed(true)}
+          onPressOut={() => setIsPressed(false)}
+          onPress={() => {
+            // Aquí irá la lógica de cierre de sesión
+          }}
+        >
+          <Text style={[styles.logoutText, isPressed && styles.logoutTextPressed]}>
+            Cerrar Sesión
+          </Text>
         </Pressable>
       </View>
 
@@ -95,7 +105,7 @@ const styles = StyleSheet.create({
     padding: 15,
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     paddingTop: Platform.OS === 'ios' ? 50 : StatusBar.currentHeight + 30,
-    height: Platform.OS === 'ios' ? 120 : 100,
+    height: Platform.OS === 'ios' ? 110 : 90,
     zIndex: 1000,
   },
   logoContainer: {
@@ -150,27 +160,27 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   logoutButton: {
-    backgroundColor: '#800020',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    minWidth: 140,
-    height: 45,
+    backgroundColor: 'transparent',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 25,
+    borderWidth: 2,
+    borderColor: '#800020',
+    minWidth: 100,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 3,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
+  },
+  logoutButtonPressed: {
+    backgroundColor: '#800020',
   },
   logoutText: {
+    color: '#800020',
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  logoutTextPressed: {
     color: 'white',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });
 

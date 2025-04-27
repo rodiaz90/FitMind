@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import Header from './components/Header';
-import Footer from './components/Footer';
 import Splash from './components/SplashScreen';
 import Login from './components/Login';
 import Dashboard from './pages/Dashboard';
@@ -55,7 +53,6 @@ export default function App() {
         )}
         <StatusBar style="auto" />
       </View>
-      <Footer />
     </View>
   );
 }

@@ -1,18 +1,12 @@
 import React from 'react';
-import { View, Image, StyleSheet } from 'react-native';
+import { View, Image, StyleSheet, Platform } from 'react-native';
 
-const Logo = ({ size = 120 }) => {
+const Logo = () => {
   return (
-    <View style={[
-      styles.container,
-      {
-        width: size,
-        height: size,
-      }
-    ]}>
+    <View style={styles.container}>
       <Image
         source={require('../assets/logo.png')}
-        style={styles.image}
+        style={styles.logo}
         resizeMode="contain"
       />
     </View>
@@ -21,25 +15,26 @@ const Logo = ({ size = 120 }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'white',
-    borderRadius: 1000, // Un número grande para asegurar forma circular
-    padding: 10,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 5, // Para sombras en Android
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
+    marginBottom: 30,
+    ...(Platform.OS === 'web' ? {
+      boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.25)'
+    } : {
+      elevation: 5,
+      shadowColor: '#000',
+      shadowOffset: {
+        width: 0,
+        height: 4,
+      },
+      shadowOpacity: 0.25,
+      shadowRadius: 8,
+    })
   },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
+  logo: {
+    width: 150,
+    height: 150,
+  }
 });
 
 export default Logo;

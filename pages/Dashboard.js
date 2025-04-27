@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
+import Footer from '../components/Footer';
 
 const Dashboard = () => {
   const screenWidth = Dimensions.get('window').width;
@@ -21,7 +22,10 @@ const Dashboard = () => {
     color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`,
     style: {
       borderRadius: 16
-    }
+    },
+    // Añadiendo configuraciones adicionales para web
+    useShadowColorFromDataset: false,
+    strokeWidth: 2,
   };
 
   const renderCard = (title, children, style = {}) => (
@@ -38,7 +42,10 @@ const Dashboard = () => {
         style={styles.background}
       >
         <Header isLoggedIn={true} />
-        <ScrollView style={styles.container}>
+        <ScrollView 
+          style={styles.container}
+          contentContainerStyle={styles.scrollContent}
+        >
           <View style={styles.gridContainer}>
             {/* Rutina Activa */}
             {renderCard('Rutina Activa', 
@@ -95,6 +102,7 @@ const Dashboard = () => {
               </View>
             )}
           </View>
+          <Footer />
         </ScrollView>
       </ImageBackground>
     </View>
@@ -104,18 +112,25 @@ const Dashboard = () => {
 const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
-    position: 'relative',
   },
   background: {
     flex: 1,
+    width: '100%',
+    height: '100%',
   },
   container: {
     flex: 1,
+  },
+  scrollContent: {
     padding: 16,
-    paddingTop: Platform.OS === 'ios' ? 120 : 100,
+    paddingTop: Platform.OS === 'ios' ? 140 : 120,
+    paddingBottom: 40,
+    flexGrow: 1, // Importante para que el contenido pueda crecer
   },
   gridContainer: {
-    gap: 16,
+    gap: 24,
+    marginBottom: 40,
+    flex: 1, // Asegura que el contenedor de tarjetas tome el espacio necesario
   },
   card: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
@@ -123,6 +138,7 @@ const styles = StyleSheet.create({
     padding: 16,
     minHeight: 200,
     maxHeight: 300,
+    marginVertical: 8, // Añadido margen vertical a las tarjetas
   },
   cardTitle: {
     fontSize: 18,

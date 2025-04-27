@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~4.0.1",
-    "@react-native-picker/picker": "^2.4.10",
+    "@react-native-picker/picker": "^2.11.0",
     "expo": "~52.0.46",
     "expo-splash-screen": "~0.29.24",
     "expo-status-bar": "~2.0.1",
