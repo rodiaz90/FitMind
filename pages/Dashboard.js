@@ -4,7 +4,7 @@ import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
-const Dashboard = () => {
+const Dashboard = ({ onNavigate }) => {
   const screenWidth = Dimensions.get('window').width;
 
   const chartData = {
@@ -41,7 +41,7 @@ const Dashboard = () => {
         source={require('../assets/backgroundDashboard.jpg')}
         style={styles.background}
       >
-        <Header isLoggedIn={true} />
+        <Header isLoggedIn={true} onNavigate={onNavigate} />
         <ScrollView 
           style={styles.container}
           contentContainerStyle={styles.scrollContent}

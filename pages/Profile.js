@@ -5,7 +5,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { MaterialIcons } from '@expo/vector-icons';
 
-const Profile = () => {
+const Profile = ({ onNavigate }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
     name: 'Usuario Ejemplo',
@@ -85,7 +85,7 @@ const Profile = () => {
         source={require('../assets/backgroundDashboard.jpg')}
         style={styles.background}
       >
-        <Header isLoggedIn={true} />
+        <Header isLoggedIn={true} onNavigate={onNavigate} />
         <ScrollView 
           style={styles.container}
           contentContainerStyle={styles.scrollContent}

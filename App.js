@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import Splash from './components/SplashScreen';
 import Login from './components/Login';
 import Dashboard from './pages/Dashboard';
+import Profile from './pages/Profile';
 
 // Mantener el splash visible mientras cargamos los recursos
 SplashScreen.preventAutoHideAsync();
@@ -12,6 +13,7 @@ SplashScreen.preventAutoHideAsync();
 export default function App() {
   const [isReady, setIsReady] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [currentScreen, setCurrentScreen] = useState('dashboard');
 
   useEffect(() => {
     async function prepare() {
@@ -49,7 +51,10 @@ export default function App() {
         {!isLoggedIn ? (
           <Login onLogin={handleLogin} onRegister={handleRegister} />
         ) : (
-          <Dashboard />
+          <>
+            {currentScreen === 'dashboard' && <Dashboard onNavigate={setCurrentScreen} />}
+            {currentScreen === 'profile' && <Profile onNavigate={setCurrentScreen} />}
+          </>
         )}
         <StatusBar style="auto" />
       </View>
