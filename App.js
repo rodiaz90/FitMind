@@ -1,73 +1,115 @@
-import React, { useState, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import * as SplashScreen from 'expo-splash-screen';
-import Splash from './components/SplashScreen';
-import Login from './components/Login';
-import Dashboard from './pages/Dashboard';
-import Profile from './pages/Profile';
+// Importa React y hooks necesarios
+import React, { useState, useEffect } from "react";
 
-// Mantener el splash visible mientras cargamos los recursos
+// Importa componentes de React Native para estilos y diseño
+import { StyleSheet, View } from "react-native";
+
+// Importa la barra de estado (superior) para controlarla visualmente
+import { StatusBar } from "expo-status-bar";
+
+// Importa SplashScreen para controlar la pantalla de carga inicial
+import * as SplashScreen from "expo-splash-screen";
+
+// Importa componentes de la aplicación
+import Splash from "./components/SplashScreen";
+import Login from "./app/Login";
+import Dashboard from "./app/Dashboard";
+import Profile from "./app/Profile";
+
+// Importa la configuración de Firebase (no se usa en este fragmento, pero se puede usar para autenticación)
+import firebaseConfig from "./firebaseConfig";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+import { initializeApp } from "firebase/app";
+
+// Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
 
 export default function App() {
+  // Estado para saber si la app terminó de "prepararse"
   const [isReady, setIsReady] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentScreen, setCurrentScreen] = useState('dashboard');
 
+  // Estado para saber si el usuario ha iniciado sesión
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  // Estado para controlar qué pantalla se muestra ('dashboard' o 'profile')
+  const [currentScreen, setCurrentScreen] = useState("dashboard");
+
+  // useEffect se ejecuta una vez cuando el componente se monta
   useEffect(() => {
     async function prepare() {
       try {
-        // Simular tiempo de carga
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        // Cuando todo esté listo, ocultar el splash screen
+        // Simula tiempo de carga con una espera de 2 segundos
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+
+        // Oculta el splash screen manualmente
         await SplashScreen.hideAsync();
+
+        // Marca la app como lista para renderizar
         setIsReady(true);
       } catch (e) {
+        // Muestra advertencia si algo falla
         console.warn(e);
       }
     }
 
+    // Ejecuta la función asincrónica al montar el componente
     prepare();
   }, []);
 
+  // Función que se llama al hacer login (futura lógica de autenticación)
   const handleLogin = (username, password) => {
-    // Aquí implementarías la lógica real de autenticación
-    setIsLoggedIn(true);
+    setIsLoggedIn(true); // Marca al usuario como logueado
   };
 
+  // Función que se llama al registrarse (futura lógica de registro)
   const handleRegister = (userData) => {
-    // Aquí implementarías la lógica real de registro
-    setIsLoggedIn(true);
+    setIsLoggedIn(true); // Marca al usuario como logueado
   };
 
+  // Mientras no esté lista la app, se muestra el componente Splash
   if (!isReady) {
     return <Splash />;
   }
 
+  // Render principal de la app
   return (
     <View style={styles.container}>
       <View style={styles.content}>
+        {/* Si no está logueado, muestra el componente Login */}
         {!isLoggedIn ? (
           <Login onLogin={handleLogin} onRegister={handleRegister} />
         ) : (
           <>
-            {currentScreen === 'dashboard' && <Dashboard onNavigate={setCurrentScreen} />}
-            {currentScreen === 'profile' && <Profile onNavigate={setCurrentScreen} />}
+            {/* Si está en 'dashboard', muestra el Dashboard */}
+            {currentScreen === "dashboard" && (
+              <Dashboard onNavigate={setCurrentScreen} />
+            )}
+
+            {/* Si está en 'profile', muestra el Profile */}
+            {currentScreen === "profile" && (
+              <Profile onNavigate={setCurrentScreen} />
+            )}
           </>
         )}
+
+        {/* Muestra la barra de estado superior */}
         <StatusBar style="auto" />
       </View>
     </View>
   );
 }
 
+// Estilos generales para la app
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#fff',
+    flex: 1, // Ocupa toda la pantalla
+    backgroundColor: "#fff", // Fondo blanco
   },
   content: {
-    flex: 1,
+    flex: 1, // También ocupa todo el espacio del contenedor
   },
 });
