@@ -1,37 +1,80 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ImageBackground } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
-import Logo from './Logo';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  ImageBackground,
+} from "react-native";
+import { Picker } from "@react-native-picker/picker";
+import Logo from "../components/Logo";
+import { supabase } from "../lib/supabase";
 
 const Login = ({ onLogin, onRegister }) => {
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [registrationStep, setRegistrationStep] = useState(1);
-  
+
   // Estados para login
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
   // Estados para registro
   const [userData, setUserData] = useState({
-    name: '',
-    email: '',
-    password: '',
+    name: "",
+    email: "",
+    password: "",
     age: 0,
-    gender: 'male',
+    sex: "male",
     height: 0,
-    weight: 0
+    weight: 0,
   });
 
-  const handleLoginSubmit = () => {
-    onLogin(username, password);
+  const handleLoginSubmit = async () => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: username.toLowerCase(),
+        password: password,
+      });
+
+      if (error) throw error;
+      
+      // Ya no necesitamos buscar en una tabla users separada
+      // La información del usuario viene directamente de auth
+      onLogin(data);
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   const handleRegistrationStep1 = () => {
     setRegistrationStep(2);
   };
 
-  const handleRegistrationStep2 = () => {
-    onRegister(userData);
+  const handleRegistrationStep2 = async () => {
+    try {
+      // Registrar usuario en Auth con email en minúsculas
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: userData.email.toLowerCase(),
+        password: userData.password,
+        options: {
+          data: {
+            name: userData.name.toLowerCase(),
+            age: parseInt(userData.age),
+            sex: userData.sex,
+            height: parseFloat(userData.height),
+            weight: parseFloat(userData.weight),
+            created_at: new Date()
+          }
+        }
+      });
+
+      if (authError) throw authError;
+      onRegister(authData);
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   const renderLoginForm = () => (
@@ -55,7 +98,7 @@ const Login = ({ onLogin, onRegister }) => {
           placeholder="Ingrese su contraseña"
         />
       </View>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.primaryButton}
         onPress={handleLoginSubmit}
       >
@@ -71,7 +114,7 @@ const Login = ({ onLogin, onRegister }) => {
         <TextInput
           style={styles.input}
           value={userData.name}
-          onChangeText={(value) => setUserData({...userData, name: value})}
+          onChangeText={(value) => setUserData({ ...userData, name: value })}
           placeholder="Ingrese su nombre"
         />
       </View>
@@ -80,7 +123,7 @@ const Login = ({ onLogin, onRegister }) => {
         <TextInput
           style={styles.input}
           value={userData.email}
-          onChangeText={(value) => setUserData({...userData, email: value})}
+          onChangeText={(value) => setUserData({ ...userData, email: value })}
           keyboardType="email-address"
           placeholder="Ingrese su email"
         />
@@ -90,12 +133,14 @@ const Login = ({ onLogin, onRegister }) => {
         <TextInput
           style={styles.input}
           value={userData.password}
-          onChangeText={(value) => setUserData({...userData, password: value})}
+          onChangeText={(value) =>
+            setUserData({ ...userData, password: value })
+          }
           secureTextEntry
           placeholder="Ingrese su contraseña"
         />
       </View>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.primaryButton}
         onPress={handleRegistrationStep1}
       >
@@ -111,7 +156,9 @@ const Login = ({ onLogin, onRegister }) => {
         <TextInput
           style={styles.input}
           value={userData.age.toString()}
-          onChangeText={(value) => setUserData({...userData, age: Number(value)})}
+          onChangeText={(value) =>
+            setUserData({ ...userData, age: Number(value) })
+          }
           keyboardType="numeric"
           placeholder="Ingrese su edad"
         />
@@ -119,9 +166,9 @@ const Login = ({ onLogin, onRegister }) => {
       <View style={styles.inputGroup}>
         <Text style={styles.label}>Sexo</Text>
         <Picker
-          selectedValue={userData.gender}
+          selectedValue={userData.sex}
           style={styles.picker}
-          onValueChange={(value) => setUserData({...userData, gender: value})}
+          onValueChange={(value) => setUserData({ ...userData, sex: value })}
         >
           <Picker.Item label="Masculino" value="male" />
           <Picker.Item label="Femenino" value="female" />
@@ -133,7 +180,9 @@ const Login = ({ onLogin, onRegister }) => {
         <TextInput
           style={styles.input}
           value={userData.height.toString()}
-          onChangeText={(value) => setUserData({...userData, height: Number(value)})}
+          onChangeText={(value) =>
+            setUserData({ ...userData, height: Number(value) })
+          }
           keyboardType="numeric"
           placeholder="Ingrese su altura"
         />
@@ -143,18 +192,20 @@ const Login = ({ onLogin, onRegister }) => {
         <TextInput
           style={styles.input}
           value={userData.weight.toString()}
-          onChangeText={(value) => setUserData({...userData, weight: Number(value)})}
+          onChangeText={(value) =>
+            setUserData({ ...userData, weight: Number(value) })
+          }
           keyboardType="numeric"
           placeholder="Ingrese su peso"
         />
       </View>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.primaryButton}
         onPress={handleRegistrationStep2}
       >
         <Text style={styles.buttonText}>Registrarse</Text>
       </TouchableOpacity>
-      <TouchableOpacity 
+      <TouchableOpacity
         style={styles.secondaryButton}
         onPress={() => setRegistrationStep(1)}
       >
@@ -164,19 +215,22 @@ const Login = ({ onLogin, onRegister }) => {
   );
 
   return (
-    <ImageBackground 
-      source={require('../assets/backgroundLogin.jpg')}
+    <ImageBackground
+      source={require("../assets/backgroundLogin.jpg")}
       style={styles.background}
     >
       <ScrollView contentContainerStyle={styles.container}>
         <View style={styles.logoContainer}>
           <Logo />
         </View>
-        
-        {isLoginMode ? renderLoginForm() : 
-          (registrationStep === 1 ? renderRegistrationStep1() : renderRegistrationStep2())}
-        
-        <TouchableOpacity 
+
+        {isLoginMode
+          ? renderLoginForm()
+          : registrationStep === 1
+          ? renderRegistrationStep1()
+          : renderRegistrationStep2()}
+
+        <TouchableOpacity
           style={styles.toggleButton}
           onPress={() => {
             setIsLoginMode(!isLoginMode);
@@ -184,7 +238,9 @@ const Login = ({ onLogin, onRegister }) => {
           }}
         >
           <Text style={styles.toggleButtonText}>
-            {isLoginMode ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
+            {isLoginMode
+              ? "¿No tienes cuenta? Regístrate"
+              : "¿Ya tienes cuenta? Inicia sesión"}
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -198,15 +254,15 @@ const styles = StyleSheet.create({
   },
   container: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: 20,
   },
   logoContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 30,
   },
   formContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
     padding: 20,
     borderRadius: 10,
   },
@@ -216,51 +272,51 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     marginBottom: 5,
-    color: '#333',
+    color: "#333",
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
     borderRadius: 5,
     padding: 10,
-    backgroundColor: 'white',
+    backgroundColor: "white",
   },
   picker: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: "#ddd",
     borderRadius: 5,
   },
   primaryButton: {
-    backgroundColor: '#007bff',
+    backgroundColor: "#007bff",
     padding: 15,
     borderRadius: 5,
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: 10,
   },
   secondaryButton: {
-    backgroundColor: '#6c757d',
+    backgroundColor: "#6c757d",
     padding: 15,
     borderRadius: 5,
-    alignItems: 'center',
+    alignItems: "center",
   },
   buttonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   secondaryButtonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
   },
   toggleButton: {
     marginTop: 20,
-    alignItems: 'center',
+    alignItems: "center",
   },
   toggleButtonText: {
-    color: 'white',
+    color: "white",
     fontSize: 16,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
 });
 
