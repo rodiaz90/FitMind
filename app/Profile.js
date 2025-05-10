@@ -97,32 +97,70 @@ const Profile = ({ onNavigate }) => {
           text: "Guardar",
           onPress: async () => {
             try {
+              console.log('Iniciando actualización del perfil');
               const { data: { user } } = await supabase.auth.getUser();
               if (!user) throw new Error('No se encontró usuario');
-
-              const { error } = await supabase
+              
+              console.log('Usuario encontrado:', user.id);
+              // Primero verificamos si existe un perfil para este usuario
+              const { data: existingProfile } = await supabase
                 .from('profiles')
-                .update({
-                  nombre: tempProfile.name,  // Cambiado de 'name' a 'nombre'
-                  sexo: tempProfile.gender,
-                  edad: tempProfile.age,
-                  peso: tempProfile.weight,
-                  altura: tempProfile.height,
-                  dias_por_semana: tempProfile.trainingDays,
-                  tiempo_por_sesion: tempProfile.trainingDuration,
-                  nivel: tempProfile.experienceLevel,
-                  objetivo: tempProfile.trainingPhase
-                })
-                .eq('user_id', user.id);
+                .select('*')
+                .eq('user_id', user.id)
+                .single();
 
-              if (error) throw error;
+              let error;
+              
+              if (existingProfile) {
+                // Si existe, actualizamos
+                const { error: updateError } = await supabase
+                  .from('profiles')
+                  .update({
+                    nombre: tempProfile.name,
+                    sexo: tempProfile.gender,
+                    edad: parseInt(tempProfile.age),
+                    peso: parseFloat(tempProfile.weight),
+                    altura: parseFloat(tempProfile.height),
+                    dias_por_semana: parseInt(tempProfile.trainingDays),
+                    tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
+                    nivel: tempProfile.experienceLevel,
+                    objetivo: tempProfile.trainingPhase
+                  })
+                  .eq('user_id', user.id);
+                error = updateError;
+              } else {
+                // Si no existe, insertamos
+                const { error: insertError } = await supabase
+                  .from('profiles')
+                  .insert([{
+                    user_id: user.id,
+                    nombre: tempProfile.name,
+                    sexo: tempProfile.gender,
+                    edad: parseInt(tempProfile.age),
+                    peso: parseFloat(tempProfile.weight),
+                    altura: parseFloat(tempProfile.height),
+                    dias_por_semana: parseInt(tempProfile.trainingDays),
+                    tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
+                    nivel: tempProfile.experienceLevel,
+                    objetivo: tempProfile.trainingPhase
+                  }]);
+                error = insertError;
+              }
 
-              setIsEditing(false);  // Desactivar modo edición después de guardar
+              if (error) {
+                console.error('Error en la actualización:', error);
+                throw error;
+              }
+
+              console.log('Perfil actualizado exitosamente');
+              setIsEditing(false);
               setProfile(tempProfile);
               Alert.alert('Éxito', 'Perfil actualizado correctamente');
+              
+              await fetchProfile();
             } catch (error) {
-              Alert.alert('Error', 'No se pudo actualizar el perfil');
-              console.error('Error updating profile:', error);
+              console.error('Error detallado:', error);
+              Alert.alert('Error', 'No se pudo actualizar el perfil: ' + error.message);
             }
           }
         }
@@ -142,24 +180,24 @@ const Profile = ({ onNavigate }) => {
           >
             {field === 'gender' && (
               <>
-                <Picker.Item label="Hombre" value="male" />
-                <Picker.Item label="Mujer" value="female" />
-                <Picker.Item label="Otro" value="other" />
+                <Picker.Item label="Hombre" value="Hombre" />
+                <Picker.Item label="Mujer" value="Mujer" />
+                <Picker.Item label="Otro" value="Otro" />
               </>
             )}
             {field === 'experienceLevel' && (
               <>
-                <Picker.Item label="Principiante" value="beginner" />
-                <Picker.Item label="Intermedio" value="intermediate" />
-                <Picker.Item label="Avanzado" value="advanced" />
+                <Picker.Item label="Menos de 1 año" value="Menos de 1 año" />
+                <Picker.Item label="1-2 años" value="1-2 años" />
+                <Picker.Item label="Más de 2 años" value="Más de 2 años" />
               </>
             )}
             {field === 'trainingPhase' && (
               <>
-                <Picker.Item label="Volumen" value="volume" />
-                <Picker.Item label="Definición" value="definition" />
-                <Picker.Item label="Mantenimiento" value="maintenance" />
-                <Picker.Item label="Fuerza" value="strength" />
+                <Picker.Item label="Pérdida de peso" value="Pérdida de peso" />
+                <Picker.Item label="Ganancia muscular" value="Ganancia muscular" />
+                <Picker.Item label="Mantenimiento" value="Mantenimiento" />
+                <Picker.Item label="Rendimiento" value="Rendimiento" />
               </>
             )}
           </Picker>
@@ -210,22 +248,14 @@ const Profile = ({ onNavigate }) => {
             <View style={styles.profileContent}>
               {renderField('Nombre', profile.name, 'name')}
               {renderField('Email', profile.email, 'email')}
-              {renderField('Género', profile.gender === 'male' ? 'Hombre' : 
-                profile.gender === 'female' ? 'Mujer' : 'Otro', 'gender', 'select')}
+              {renderField('Género', profile.gender, 'gender', 'select')}
               {renderField('Edad', profile.age, 'age', 'number')}
               {renderField('Peso (kg)', profile.weight, 'weight', 'number')}
               {renderField('Altura (cm)', profile.height, 'height', 'number')}
               {renderField('Días de entrenamiento', profile.trainingDays, 'trainingDays', 'number')}
               {renderField('Duración del entrenamiento (min)', profile.trainingDuration, 'trainingDuration', 'number')}
-              {renderField('Nivel de experiencia', 
-                profile.experienceLevel === 'beginner' ? 'Principiante' :
-                profile.experienceLevel === 'intermediate' ? 'Intermedio' : 'Avanzado',
-                'experienceLevel', 'select')}
-              {renderField('Fase de entrenamiento',
-                profile.trainingPhase === 'volume' ? 'Volumen' :
-                profile.trainingPhase === 'definition' ? 'Definición' :
-                profile.trainingPhase === 'maintenance' ? 'Mantenimiento' : 'Fuerza',
-                'trainingPhase', 'select')}
+              {renderField('Nivel de experiencia', profile.experienceLevel, 'experienceLevel', 'select')}
+              {renderField('Fase de entrenamiento', profile.trainingPhase, 'trainingPhase', 'select')}
             </View>
           </View>
           <Footer />
