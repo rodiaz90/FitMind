@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, Platform, Alert } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { MaterialIcons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
 
 const Profile = ({ onNavigate }) => {
-  const [isEditing, setIsEditing] = useState(false);  // Agregar este estado
+  const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState({
     name: '',
     email: '',
-    gender: '',
+    gender: '',  // Cambiado de 'Seleccione una opción' a ''
     age: 0,
     weight: 0,
     height: 0,
     trainingDays: 0,
     trainingDuration: 0,
-    experienceLevel: '',
-    trainingPhase: ''
+    experienceLevel: '',  // Cambiado de 'Seleccione una opción' a ''
+    trainingPhase: ''  // Cambiado de 'Seleccione una opción' a ''
   });
 
   const [tempProfile, setTempProfile] = useState(profile);
@@ -43,8 +42,8 @@ const Profile = ({ onNavigate }) => {
       if (data) {
         const profileData = {
           name: data.nombre || '',
-          email: user.email,
-          gender: data.sexo || '',
+          email: user.email || '',
+          gender: data.sexo || '',  // Asegurarse de que coincida con el campo en la base de datos
           age: data.edad || 0,
           weight: data.peso || 0,
           height: data.altura || 0,
@@ -172,50 +171,21 @@ const Profile = ({ onNavigate }) => {
     <View style={styles.fieldContainer}>
       <Text style={styles.label}>{label}</Text>
       {isEditing ? (
-        type === 'select' ? (
-          <Picker
-            selectedValue={tempProfile[field]}
-            style={styles.picker}
-            onValueChange={(value) => setTempProfile({...tempProfile, [field]: value})}
-          >
-            {field === 'gender' && (
-              <>
-                <Picker.Item label="Hombre" value="Hombre" />
-                <Picker.Item label="Mujer" value="Mujer" />
-                <Picker.Item label="Otro" value="Otro" />
-              </>
-            )}
-            {field === 'experienceLevel' && (
-              <>
-                <Picker.Item label="Menos de 1 año" value="Menos de 1 año" />
-                <Picker.Item label="1-2 años" value="1-2 años" />
-                <Picker.Item label="Más de 2 años" value="Más de 2 años" />
-              </>
-            )}
-            {field === 'trainingPhase' && (
-              <>
-                <Picker.Item label="Pérdida de peso" value="Pérdida de peso" />
-                <Picker.Item label="Ganancia muscular" value="Ganancia muscular" />
-                <Picker.Item label="Mantenimiento" value="Mantenimiento" />
-                <Picker.Item label="Rendimiento" value="Rendimiento" />
-              </>
-            )}
-          </Picker>
-        ) : (
-          <TextInput
-            style={styles.input}
-            value={String(tempProfile[field])}
-            onChangeText={(value) => 
-              setTempProfile({
-                ...tempProfile, 
-                [field]: type === 'number' ? Number(value) : value
-              })
-            }
-            keyboardType={type === 'number' ? 'numeric' : 'default'}
-          />
-        )
+        <TextInput
+          style={styles.input}
+          value={String(tempProfile[field] || '')}
+          onChangeText={(value) => 
+            setTempProfile({
+              ...tempProfile, 
+              [field]: type === 'number' ? Number(value) : value
+            })
+          }
+          keyboardType={type === 'number' ? 'numeric' : 'default'}
+        />
       ) : (
-        <Text style={styles.value}>{value}</Text>
+        <Text style={styles.value}>
+          {value || 'No especificado'}
+        </Text>
       )}
     </View>
   );
@@ -248,14 +218,14 @@ const Profile = ({ onNavigate }) => {
             <View style={styles.profileContent}>
               {renderField('Nombre', profile.name, 'name')}
               {renderField('Email', profile.email, 'email')}
-              {renderField('Género', profile.gender, 'gender', 'select')}
+              {renderField('Género', profile.gender, 'gender')}
               {renderField('Edad', profile.age, 'age', 'number')}
               {renderField('Peso (kg)', profile.weight, 'weight', 'number')}
               {renderField('Altura (cm)', profile.height, 'height', 'number')}
               {renderField('Días de entrenamiento', profile.trainingDays, 'trainingDays', 'number')}
               {renderField('Duración del entrenamiento (min)', profile.trainingDuration, 'trainingDuration', 'number')}
-              {renderField('Nivel de experiencia', profile.experienceLevel, 'experienceLevel', 'select')}
-              {renderField('Fase de entrenamiento', profile.trainingPhase, 'trainingPhase', 'select')}
+              {renderField('Nivel de experiencia', profile.experienceLevel, 'experienceLevel')}
+              {renderField('Fase de entrenamiento', profile.trainingPhase, 'trainingPhase')}
             </View>
           </View>
           <Footer />
@@ -324,10 +294,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     backgroundColor: 'white',
   },
-  picker: {
-    backgroundColor: 'white',
-    borderRadius: 5,
-  },
+  // Eliminamos los estilos relacionados con el Picker
   editButton: {
     flexDirection: 'row',
     alignItems: 'center',
