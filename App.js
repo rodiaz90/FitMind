@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 
 // Importa componentes de React Native para estilos y diseño
 import { StyleSheet, View, Alert } from "react-native";
-import { supabase } from "./lib/supabase";
 
 // Importa la barra de estado (superior) para controlarla visualmente
 import { StatusBar } from "expo-status-bar";
@@ -16,15 +15,6 @@ import Splash from "./components/SplashScreen";
 import Login from "./app/Login";
 import Dashboard from "./app/Dashboard";
 import Profile from "./app/Profile";
-
-// Importa la configuración de Firebase (no se usa en este fragmento, pero se puede usar para autenticación)
-import firebaseConfig from "./firebaseConfig";
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-} from "firebase/auth";
-import { initializeApp } from "firebase/app";
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();

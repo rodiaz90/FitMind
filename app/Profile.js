@@ -1,30 +1,133 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, Platform, Alert } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { MaterialIcons } from '@expo/vector-icons';
+import { supabase } from '../lib/supabase';
 
 const Profile = ({ onNavigate }) => {
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);  // Agregar este estado
   const [profile, setProfile] = useState({
-    name: 'Usuario Ejemplo',
-    email: 'usuario@ejemplo.com',
-    gender: 'male',
-    age: 25,
-    weight: 70,
-    height: 175,
-    trainingDays: 4,
-    trainingDuration: 60,
-    experienceLevel: 'intermediate',
-    trainingPhase: 'volume'
+    name: '',
+    email: '',
+    gender: '',
+    age: 0,
+    weight: 0,
+    height: 0,
+    trainingDays: 0,
+    trainingDuration: 0,
+    experienceLevel: '',
+    trainingPhase: ''
   });
 
   const [tempProfile, setTempProfile] = useState(profile);
 
-  const handleSave = () => {
-    setProfile(tempProfile);
-    setIsEditing(false);
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('No se encontró usuario');
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) throw error;
+
+      if (data) {
+        const profileData = {
+          name: data.nombre || '',
+          email: user.email,
+          gender: data.sexo || '',
+          age: data.edad || 0,
+          weight: data.peso || 0,
+          height: data.altura || 0,
+          trainingDays: data.dias_por_semana || 0,
+          trainingDuration: data.tiempo_por_sesion || 0,
+          experienceLevel: data.nivel || '',
+          trainingPhase: data.objetivo || ''
+        };
+        setProfile(profileData);
+        setTempProfile(profileData);
+      }
+    } catch (error) {
+      Alert.alert('Error', 'No se pudieron cargar los datos del perfil');
+      console.error('Error fetching profile:', error);
+    }
+  };
+
+  const handleEdit = () => {
+    setTempProfile(profile);
+    Alert.alert(
+      "Editar Perfil",
+      "Los campos serán editables. ¿Desea continuar?",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel"
+        },
+        {
+          text: "Continuar",
+          onPress: () => {
+            const updatedProfile = { ...profile };
+            setTempProfile(updatedProfile);
+            setIsEditing(true);  // Activar modo edición
+          }
+        }
+      ]
+    );
+  };
+
+  const handleSave = async () => {
+    Alert.alert(
+      "Confirmar Cambios",
+      "¿Está seguro de que desea guardar los cambios?",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel"
+        },
+        {
+          text: "Guardar",
+          onPress: async () => {
+            try {
+              const { data: { user } } = await supabase.auth.getUser();
+              if (!user) throw new Error('No se encontró usuario');
+
+              const { error } = await supabase
+                .from('profiles')
+                .update({
+                  nombre: tempProfile.name,  // Cambiado de 'name' a 'nombre'
+                  sexo: tempProfile.gender,
+                  edad: tempProfile.age,
+                  peso: tempProfile.weight,
+                  altura: tempProfile.height,
+                  dias_por_semana: tempProfile.trainingDays,
+                  tiempo_por_sesion: tempProfile.trainingDuration,
+                  nivel: tempProfile.experienceLevel,
+                  objetivo: tempProfile.trainingPhase
+                })
+                .eq('user_id', user.id);
+
+              if (error) throw error;
+
+              setIsEditing(false);  // Desactivar modo edición después de guardar
+              setProfile(tempProfile);
+              Alert.alert('Éxito', 'Perfil actualizado correctamente');
+            } catch (error) {
+              Alert.alert('Error', 'No se pudo actualizar el perfil');
+              console.error('Error updating profile:', error);
+            }
+          }
+        }
+      ]
+    );
   };
 
   const renderField = (label, value, field, type = 'text') => (
@@ -93,35 +196,15 @@ const Profile = ({ onNavigate }) => {
           <View style={styles.card}>
             <View style={styles.headerContainer}>
               <Text style={styles.title}>Perfil de Usuario</Text>
-              {!isEditing ? (
-                <TouchableOpacity 
-                  style={styles.editButton} 
-                  onPress={() => setIsEditing(true)}
-                >
-                  <MaterialIcons name="edit" size={24} color="#800020" />
-                  <Text style={styles.editButtonText}>Editar</Text>
-                </TouchableOpacity>
-              ) : (
-                <View style={styles.buttonContainer}>
-                  <TouchableOpacity 
-                    style={[styles.actionButton, styles.saveButton]} 
-                    onPress={handleSave}
-                  >
-                    <MaterialIcons name="check" size={24} color="white" />
-                    <Text style={styles.actionButtonText}>Guardar</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity 
-                    style={[styles.actionButton, styles.cancelButton]} 
-                    onPress={() => {
-                      setTempProfile(profile);
-                      setIsEditing(false);
-                    }}
-                  >
-                    <MaterialIcons name="close" size={24} color="white" />
-                    <Text style={styles.actionButtonText}>Cancelar</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
+              <TouchableOpacity 
+                style={styles.editButton} 
+                onPress={isEditing ? handleSave : handleEdit}
+              >
+                <MaterialIcons name={isEditing ? "save" : "edit"} size={24} color="#800020" />
+                <Text style={styles.editButtonText}>
+                  {isEditing ? "Guardar Cambios" : "Editar"}
+                </Text>
+              </TouchableOpacity>
             </View>
 
             <View style={styles.profileContent}>

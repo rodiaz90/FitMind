@@ -80,6 +80,7 @@ const Login = ({ onLogin, onRegister }) => {
         .insert([
           {
             user_id: user.id,
+            nombre: userData.name,
             sexo: profileData.sexo,
             edad: parseInt(profileData.edad),
             altura: parseInt(profileData.altura),
