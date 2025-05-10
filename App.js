@@ -2,7 +2,8 @@
 import React, { useState, useEffect } from "react";
 
 // Importa componentes de React Native para estilos y diseño
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, Alert } from "react-native";
+import { supabase } from "./lib/supabase";
 
 // Importa la barra de estado (superior) para controlarla visualmente
 import { StatusBar } from "expo-status-bar";
@@ -70,33 +71,44 @@ export default function App() {
     setIsLoggedIn(true); // Marca al usuario como logueado
   };
 
-  // Mientras no esté lista la app, se muestra el componente Splash
+  // Añadir la función handleLogout
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setCurrentScreen("dashboard");
+  };
+
   if (!isReady) {
     return <Splash />;
   }
 
-  // Render principal de la app
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        {/* Si no está logueado, muestra el componente Login */}
         {!isLoggedIn ? (
           <Login onLogin={handleLogin} onRegister={handleRegister} />
         ) : (
           <>
-            {/* Si está en 'dashboard', muestra el Dashboard */}
             {currentScreen === "dashboard" && (
-              <Dashboard onNavigate={setCurrentScreen} />
+              <Dashboard onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
             )}
 
-            {/* Si está en 'profile', muestra el Profile */}
             {currentScreen === "profile" && (
-              <Profile onNavigate={setCurrentScreen} />
+              <Profile onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
             )}
           </>
         )}
-
-        {/* Muestra la barra de estado superior */}
         <StatusBar style="auto" />
       </View>
     </View>

@@ -1,8 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { View, Pressable, Image, Text, StyleSheet, Animated, Dimensions, Platform, StatusBar } from 'react-native';
+import { View, Pressable, Image, Text, StyleSheet, Animated, Dimensions, Platform, StatusBar, Alert } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
-const Header = ({ isLoggedIn, onNavigate }) => {
+const Header = ({ isLoggedIn, onNavigate, userData }) => {
   const [menuVisible, setMenuVisible] = useState(false);
   const slideAnim = useRef(new Animated.Value(-300)).current;
   const [isPressed, setIsPressed] = useState(false);
@@ -17,6 +17,27 @@ const Header = ({ isLoggedIn, onNavigate }) => {
       mass: 3,
     }).start();
     setMenuVisible(!menuVisible);
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      "Cerrar Sesión",
+      `¿Estás seguro que deseas cerrar tu sesión?`,
+      [
+        {
+          text: "Cancelar",
+          style: "cancel"
+        },
+        {
+          text: "Salir",
+          onPress: () => {
+            // Navegar a la pantalla de login
+            onNavigate('login');
+          },
+          style: "destructive"
+        }
+      ]
+    );
   };
 
   return (
@@ -37,9 +58,7 @@ const Header = ({ isLoggedIn, onNavigate }) => {
           style={[styles.logoutButton, isPressed && styles.logoutButtonPressed]}
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
-          onPress={() => {
-            // Aquí irá la lógica de cierre de sesión
-          }}
+          onPress={handleLogout}
         >
           <Text style={[styles.logoutText, isPressed && styles.logoutTextPressed]}>
             Cerrar Sesión
