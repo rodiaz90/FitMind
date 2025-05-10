@@ -22,13 +22,22 @@ const Login = ({ onLogin, onRegister }) => {
 
   // Estados para registro
   const [userData, setUserData] = useState({
-    name: "",
     email: "",
     password: "",
-    age: 0,
-    sex: "male",
-    height: 0,
-    weight: 0,
+  });
+
+  // Estado para datos de perfil
+  const [profileData, setProfileData] = useState({
+    sexo: "",
+    edad: "",
+    altura: "",
+    peso: "",
+    nivel: "",
+    objetivo: "",
+    dias_por_semana: "",
+    tiempo_por_sesion: "",
+    equipamiento: "",
+    lesiones: ""
   });
 
   const handleLoginSubmit = async () => {
@@ -48,30 +57,44 @@ const Login = ({ onLogin, onRegister }) => {
     }
   };
 
-  const handleRegistrationStep1 = () => {
-    setRegistrationStep(2);
+  const handleRegistrationStep1 = async () => {
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email: userData.email.toLowerCase(),
+        password: userData.password
+      });
+
+      if (authError) throw authError;
+      setRegistrationStep(2);
+    } catch (error) {
+      alert(error.message);
+    }
   };
 
   const handleRegistrationStep2 = async () => {
     try {
-      // Registrar usuario en Auth con email en minúsculas
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: userData.email.toLowerCase(),
-        password: userData.password,
-        options: {
-          data: {
-            name: userData.name.toLowerCase(),
-            age: parseInt(userData.age),
-            sex: userData.sex,
-            height: parseFloat(userData.height),
-            weight: parseFloat(userData.weight),
-            created_at: new Date()
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert([
+          {
+            user_id: user.id,
+            sexo: profileData.sexo,
+            edad: parseInt(profileData.edad),
+            altura: parseInt(profileData.altura),
+            peso: parseInt(profileData.peso),
+            nivel: profileData.nivel,
+            objetivo: profileData.objetivo,
+            dias_por_semana: parseInt(profileData.dias_por_semana),
+            tiempo_por_sesion: parseInt(profileData.tiempo_por_sesion),
+            equipamiento: profileData.equipamiento,
+            lesiones: profileData.lesiones
           }
-        }
-      });
+        ]);
 
-      if (authError) throw authError;
-      onRegister(authData);
+      if (profileError) throw profileError;
+      onRegister({ user, profile: profileData });
     } catch (error) {
       alert(error.message);
     }
@@ -150,39 +173,36 @@ const Login = ({ onLogin, onRegister }) => {
   );
 
   const renderRegistrationStep2 = () => (
-    <View style={styles.formContainer}>
+    <ScrollView style={styles.formContainer}>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Sexo</Text>
+        <Picker
+          selectedValue={profileData.sexo}
+          style={styles.picker}
+          onValueChange={(value) => setProfileData({ ...profileData, sexo: value })}
+        >
+          <Picker.Item label="Seleccione su sexo" value="" />
+          <Picker.Item label="Hombre" value="Hombre" />
+          <Picker.Item label="Mujer" value="Mujer" />
+          <Picker.Item label="Otro" value="Otro" />
+        </Picker>
+      </View>
       <View style={styles.inputGroup}>
         <Text style={styles.label}>Edad</Text>
         <TextInput
           style={styles.input}
-          value={userData.age.toString()}
-          onChangeText={(value) =>
-            setUserData({ ...userData, age: Number(value) })
-          }
+          value={profileData.edad}
+          onChangeText={(value) => setProfileData({ ...profileData, edad: value })}
           keyboardType="numeric"
           placeholder="Ingrese su edad"
         />
       </View>
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>Sexo</Text>
-        <Picker
-          selectedValue={userData.sex}
-          style={styles.picker}
-          onValueChange={(value) => setUserData({ ...userData, sex: value })}
-        >
-          <Picker.Item label="Masculino" value="male" />
-          <Picker.Item label="Femenino" value="female" />
-          <Picker.Item label="Otro" value="other" />
-        </Picker>
-      </View>
-      <View style={styles.inputGroup}>
         <Text style={styles.label}>Altura (cm)</Text>
         <TextInput
           style={styles.input}
-          value={userData.height.toString()}
-          onChangeText={(value) =>
-            setUserData({ ...userData, height: Number(value) })
-          }
+          value={profileData.altura}
+          onChangeText={(value) => setProfileData({ ...profileData, altura: value })}
           keyboardType="numeric"
           placeholder="Ingrese su altura"
         />
@@ -191,12 +211,82 @@ const Login = ({ onLogin, onRegister }) => {
         <Text style={styles.label}>Peso (kg)</Text>
         <TextInput
           style={styles.input}
-          value={userData.weight.toString()}
-          onChangeText={(value) =>
-            setUserData({ ...userData, weight: Number(value) })
-          }
+          value={profileData.peso}
+          onChangeText={(value) => setProfileData({ ...profileData, peso: value })}
           keyboardType="numeric"
           placeholder="Ingrese su peso"
+        />
+      </View>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Nivel de experiencia</Text>
+        <Picker
+          selectedValue={profileData.nivel}
+          style={styles.picker}
+          onValueChange={(value) => setProfileData({ ...profileData, nivel: value })}
+        >
+          <Picker.Item label="Seleccione su nivel" value="" />
+          <Picker.Item label="Menos de 1 año" value="Menos de 1 año" />
+          <Picker.Item label="1 año" value="1 año" />
+          <Picker.Item label="2 años" value="2 años" />
+          <Picker.Item label="Más de 2 años" value="Más de 2 años" />
+        </Picker>
+      </View>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Objetivo</Text>
+        <Picker
+          selectedValue={profileData.objetivo}
+          style={styles.picker}
+          onValueChange={(value) => setProfileData({ ...profileData, objetivo: value })}
+        >
+          <Picker.Item label="Seleccione su objetivo" value="" />
+          <Picker.Item label="Hipertrofia" value="Hipertrofia" />
+          <Picker.Item label="Definición" value="Definición" />
+          <Picker.Item label="Recomposición corporal" value="Recomposición corporal" />
+          <Picker.Item label="Pérdida de peso" value="Pérdida de peso" />
+        </Picker>
+      </View>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Días por semana</Text>
+        <TextInput
+          style={styles.input}
+          value={profileData.dias_por_semana}
+          onChangeText={(value) => setProfileData({ ...profileData, dias_por_semana: value })}
+          keyboardType="numeric"
+          placeholder="¿Cuántos días entrena por semana?"
+        />
+      </View>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Tiempo por sesión (minutos)</Text>
+        <TextInput
+          style={styles.input}
+          value={profileData.tiempo_por_sesion}
+          onChangeText={(value) => setProfileData({ ...profileData, tiempo_por_sesion: value })}
+          keyboardType="numeric"
+          placeholder="¿Cuántos minutos por sesión?"
+        />
+      </View>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Equipamiento</Text>
+        <Picker
+          selectedValue={profileData.equipamiento}
+          style={styles.picker}
+          onValueChange={(value) => setProfileData({ ...profileData, equipamiento: value })}
+        >
+          <Picker.Item label="Seleccione su equipamiento" value="" />
+          <Picker.Item label="Gimnasio" value="Gimnasio" />
+          <Picker.Item label="Barras de calistenia" value="Barras de calistenia" />
+          <Picker.Item label="En casa" value="En casa" />
+        </Picker>
+      </View>
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Lesiones o condiciones especiales</Text>
+        <TextInput
+          style={[styles.input, styles.textArea]}
+          value={profileData.lesiones}
+          onChangeText={(value) => setProfileData({ ...profileData, lesiones: value })}
+          multiline
+          numberOfLines={4}
+          placeholder="Describa sus lesiones o condiciones especiales si las tiene"
         />
       </View>
       <TouchableOpacity
@@ -211,7 +301,7 @@ const Login = ({ onLogin, onRegister }) => {
       >
         <Text style={styles.secondaryButtonText}>Volver</Text>
       </TouchableOpacity>
-    </View>
+    </ScrollView>
   );
 
   return (
