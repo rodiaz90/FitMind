@@ -1,28 +1,43 @@
 import axios from 'axios';
 
-const API_KEY = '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'; // ⚠️ No pongas esto en el frontend final, solo mientras desarrollas
+const API_URL = 'http://192.168.1.68:3000/api';  // Reemplaza con tu IP local
 
 export const sendMessageToChatGPT = async (userMessage) => {
   try {
     const response = await axios.post(
-      'https://api.openai.com/v1/chat/completions',
-      {
-        model: 'gpt-3.5-turbo', // Cambiado de 'gpt-4' a 'gpt-3.5-turbo'
-        messages: [
-          { role: 'user', content: userMessage }
-        ]
-      },
+      `${API_URL}/chat`,
+      { message: userMessage },
       {
         headers: {
-          Authorization: `Bearer ${API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        timeout: 30000 // Aumentado a 30 segundos
       }
     );
 
-    return response.data.choices[0].message.content;
+    if (!response.data || !response.data.content) {
+      console.error('Respuesta inválida:', response);
+      throw new Error('Respuesta inválida del servidor');
+    }
+
+    return response.data.content;
   } catch (error) {
-    console.error('Error al conectar con ChatGPT:', error.response?.data || error.message);
-    return 'Lo siento, hubo un error al procesar tu mensaje.';
+    console.error('Error detallado:', {
+      mensaje: error.message,
+      código: error.code,
+      respuesta: error.response,
+      configuración: error.config
+    });
+
+    if (error.code === 'ECONNREFUSED') {
+      throw new Error('No se pudo conectar al servidor. Asegúrate de que el servidor backend esté corriendo en el puerto 3000.');
+    }
+    
+    if (error.response?.status === 500) {
+      throw new Error('Error interno del servidor. Verifica la configuración de OpenAI API.');
+    }
+
+    throw new Error(`Error al conectar con el servidor: ${error.message}`);
   }
 };
