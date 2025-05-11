@@ -92,7 +92,10 @@ const Header = ({ isLoggedIn, onNavigate, userData }) => {
         <Pressable style={styles.menuItem} onPress={() => {}}>
           <Text style={styles.menuText}>Rutinas</Text>
         </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {}}>
+        <Pressable style={styles.menuItem} onPress={() => {
+          onNavigate('rutina');
+          toggleMenu();
+        }}>
           <Text style={styles.menuText}>Crear Rutina</Text>
         </Pressable>
         <Pressable style={styles.menuItem} onPress={() => {}}>

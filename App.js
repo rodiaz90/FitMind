@@ -15,6 +15,7 @@ import Splash from "./components/SplashScreen";
 import Login from "./app/Login";
 import Dashboard from "./app/Dashboard";
 import Profile from "./app/Profile";
+import RutinaChatScreen from "./app/RutinasChatScreen";
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
@@ -90,6 +91,16 @@ export default function App() {
 
             {currentScreen === "profile" && (
               <Profile onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
+            )}
+
+            {currentScreen === "rutina" && (
+              <RutinaChatScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
                 } else {
