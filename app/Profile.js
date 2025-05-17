@@ -191,7 +191,9 @@ const Profile = ({ onNavigate }) => {
                       dias_por_semana: parseInt(tempProfile.trainingDays),
                       tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
                       nivel: tempProfile.experienceLevel,
-                      objetivo: tempProfile.trainingPhase
+                      objetivo: tempProfile.trainingPhase,
+                      equipamiento: tempProfile.equipment, // <--- AÑADIDO AQUÍ
+                      lesiones: tempProfile.injuries  
                     },
                     { user_id: user.id } // Objeto de filtros para la condición match
                   );
@@ -209,7 +211,9 @@ const Profile = ({ onNavigate }) => {
                     dias_por_semana: parseInt(tempProfile.trainingDays),
                     tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
                     nivel: tempProfile.experienceLevel,
-                    objetivo: tempProfile.trainingPhase
+                    objetivo: tempProfile.trainingPhase,
+                    equipamiento: tempProfile.equipment, // <--- AÑADIDO AQUÍ
+                    lesiones: tempProfile.injuries  
                   }]);
               }
 
@@ -296,6 +300,8 @@ const Profile = ({ onNavigate }) => {
               {renderField('Duración del entrenamiento (min)', profile.trainingDuration, 'trainingDuration', 'number')}
               {renderField('Nivel de experiencia', profile.experienceLevel, 'experienceLevel')}
               {renderField('Fase de entrenamiento', profile.trainingPhase, 'trainingPhase')}
+              {renderField('Equipamiento', profile.equipment, 'equipment')}
+              {renderField('lesiones', profile.injuries, 'injuries')}
             </View>
           </View>
           <Footer />
