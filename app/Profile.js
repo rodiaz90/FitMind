@@ -29,6 +29,8 @@ const Profile = ({ onNavigate }) => {
   const fetchProfile = async () => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
+      console.log('Usuario encontrado:', user);
+
       if (!user) throw new Error('No se encontró usuario');
 
       const { data, error } = await supabase
@@ -37,29 +39,83 @@ const Profile = ({ onNavigate }) => {
         .eq('user_id', user.id)
         .single();
 
-      if (error) throw error;
+      console.log('Respuesta completa de profiles:', { data, error });
 
-      if (data) {
-        const profileData = {
-          name: data.nombre || '',
-          email: user.email || '',
-          gender: data.sexo || '',  // Asegurarse de que coincida con el campo en la base de datos
-          age: data.edad || 0,
-          weight: data.peso || 0,
-          height: data.altura || 0,
-          trainingDays: data.dias_por_semana || 0,
-          trainingDuration: data.tiempo_por_sesion || 0,
-          experienceLevel: data.nivel || '',
-          trainingPhase: data.objetivo || ''
+      if (error) {
+        console.error('Error fetching profile:', error.message, error.code);
+        // Manejar el caso específico donde no se encuentra el perfil (ej. error PGRST116)
+        if (error.code === 'PGRST116' || (error.message && error.message.toLowerCase().includes('no rows found'))) {
+          console.warn('No profile found for this user. Using default values.');
+          // Usar el estado inicial del perfil, pero asegurar que el email del usuario esté presente
+          const defaultProfileState = {
+            name: '',
+            email: user.email || '',
+            gender: '',
+            age: 0,
+            weight: 0,
+            height: 0,
+            trainingDays: 0,
+            trainingDuration: 0,
+            experienceLevel: '',
+            trainingPhase: '',
+            equipment: '',
+            injuries: ''
+          };
+          setProfile(defaultProfileState);
+          setTempProfile(defaultProfileState);
+        } else {
+          // Para otros errores, lanzar para que el catch general los maneje
+          throw error;
+        }
+      } else if (data) { // <--- CONDICIÓN CORREGIDA AQUÍ
+        // Si `data` existe (es decir, el objeto del perfil fue encontrado y no es null/undefined)
+        // `data` es el objeto del perfil directamente, no un array.
+        const profileFromDb = data; // `data` ya es el objeto del perfil
+        console.log('Datos del perfil recibidos (objeto directo):', profileFromDb);
+        
+        const newProfileData = {
+          name: profileFromDb.nombre || '',
+          email: user.email || '', // El email viene del objeto user de auth
+          gender: profileFromDb.sexo || '',
+          age: profileFromDb.edad || 0,
+          weight: profileFromDb.peso || 0,
+          height: profileFromDb.altura || 0,
+          trainingDays: profileFromDb.dias_por_semana || 0,
+          trainingDuration: profileFromDb.tiempo_por_sesion || 0,
+          experienceLevel: profileFromDb.nivel || '',
+          trainingPhase: profileFromDb.objetivo || '',
+          equipment: profileFromDb.equipamiento || '',
+          injuries: profileFromDb.lesiones || ''
         };
-        setProfile(profileData);
-        setTempProfile(profileData);
+        console.log('Profile Data procesado (corregido):', newProfileData);
+        setProfile(newProfileData);
+        setTempProfile(newProfileData);
+      } else {
+        // Caso donde `data` es null o undefined, y no hubo error explícito.
+        // Esto podría significar que no existe un perfil para el usuario y Supabase no devolvió un error PGRST116.
+        console.warn('No profile data found (data is null/undefined) and no error. Using default values.');
+        const defaultProfileState = {
+            name: '',
+            email: user.email || '',
+            gender: '',
+            age: 0,
+            weight: 0,
+            height: 0,
+            trainingDays: 0,
+            trainingDuration: 0,
+            experienceLevel: '',
+            trainingPhase: '',
+            equipment: '',
+            injuries: ''
+        };
+        setProfile(defaultProfileState);
+        setTempProfile(defaultProfileState);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudieron cargar los datos del perfil');
-      console.error('Error fetching profile:', error);
+      console.error('Error detallado al cargar el perfil:', error);
+      Alert.alert('Error', 'No se pudieron cargar los datos del perfil: ' + error.message);
     }
-  };
+};
 
   const handleEdit = () => {
     setTempProfile(profile);
@@ -102,34 +158,46 @@ const Profile = ({ onNavigate }) => {
               
               console.log('Usuario encontrado:', user.id);
               // Primero verificamos si existe un perfil para este usuario
-              const { data: existingProfile } = await supabase
+              const { data: existingProfileArray, error: fetchError } = await supabase // supabase.from().select().eq().single() returns { data, error }
                 .from('profiles')
                 .select('*')
                 .eq('user_id', user.id)
                 .single();
 
-              let error;
+              // Handle potential error from single() if no row is found or multiple rows are found
+              // For our custom wrapper, single() returns the direct response from the server.
+              // The server's /api/data/:table with single:true returns response.data from Supabase SDK's .single()
+              // which is { data, error }
+              if (fetchError && fetchError.message && !fetchError.message.toLowerCase().includes('no rows found') && fetchError.code !== 'PGRST116') {
+                 // If it's an actual error other than "no rows found"
+                throw fetchError;
+              }
+              
+              const existingProfile = existingProfileArray; // data from single() is the profile object or null
+
+              let result; // To store the result of insert or update operation
               
               if (existingProfile) {
                 // Si existe, actualizamos
-                const { error: updateError } = await supabase
+                result = await supabase
                   .from('profiles')
-                  .update({
-                    nombre: tempProfile.name,
-                    sexo: tempProfile.gender,
-                    edad: parseInt(tempProfile.age),
-                    peso: parseFloat(tempProfile.weight),
-                    altura: parseFloat(tempProfile.height),
-                    dias_por_semana: parseInt(tempProfile.trainingDays),
-                    tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
-                    nivel: tempProfile.experienceLevel,
-                    objetivo: tempProfile.trainingPhase
-                  })
-                  .eq('user_id', user.id);
-                error = updateError;
+                  .update(
+                    { // Objeto de datos a actualizar
+                      nombre: tempProfile.name,
+                      sexo: tempProfile.gender,
+                      edad: parseInt(tempProfile.age),
+                      peso: parseFloat(tempProfile.weight),
+                      altura: parseFloat(tempProfile.height),
+                      dias_por_semana: parseInt(tempProfile.trainingDays),
+                      tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
+                      nivel: tempProfile.experienceLevel,
+                      objetivo: tempProfile.trainingPhase
+                    },
+                    { user_id: user.id } // Objeto de filtros para la condición match
+                  );
               } else {
                 // Si no existe, insertamos
-                const { error: insertError } = await supabase
+                result = await supabase
                   .from('profiles')
                   .insert([{
                     user_id: user.id,
@@ -143,20 +211,21 @@ const Profile = ({ onNavigate }) => {
                     nivel: tempProfile.experienceLevel,
                     objetivo: tempProfile.trainingPhase
                   }]);
-                error = insertError;
               }
 
-              if (error) {
-                console.error('Error en la actualización:', error);
-                throw error;
+              // Tu wrapper de supabase.js devuelve la respuesta del backend directamente.
+              // El backend devuelve { data, error } para las operaciones de Supabase.
+              if (result.error) {
+                console.error('Error en la operación de base de datos:', result.error);
+                throw result.error;
               }
 
               console.log('Perfil actualizado exitosamente');
               setIsEditing(false);
-              setProfile(tempProfile);
+              setProfile(tempProfile); // Actualiza el perfil local con los datos temporales guardados
               Alert.alert('Éxito', 'Perfil actualizado correctamente');
               
-              await fetchProfile();
+              await fetchProfile(); // Vuelve a cargar el perfil para asegurar consistencia
             } catch (error) {
               console.error('Error detallado:', error);
               Alert.alert('Error', 'No se pudo actualizar el perfil: ' + error.message);
@@ -181,6 +250,7 @@ const Profile = ({ onNavigate }) => {
             })
           }
           keyboardType={type === 'number' ? 'numeric' : 'default'}
+          editable={field !== 'email'}
         />
       ) : (
         <Text style={styles.value}>
