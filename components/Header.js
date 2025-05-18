@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { View, Pressable, Image, Text, StyleSheet, Animated, Dimensions, Platform, StatusBar, Alert } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 
-const Header = ({ isLoggedIn, onNavigate, userData }) => {
+export const Header = ({ isLoggedIn, onNavigate, userData }) => {
   const [menuVisible, setMenuVisible] = useState(false);
   const slideAnim = useRef(new Animated.Value(-300)).current;
   const [isPressed, setIsPressed] = useState(false);
@@ -97,6 +97,12 @@ const Header = ({ isLoggedIn, onNavigate, userData }) => {
           toggleMenu();
         }}>
           <Text style={styles.menuText}>Crear Rutina</Text>
+        </Pressable>
+        <Pressable style={styles.menuItem} onPress={() => {
+          onNavigate('dieta'); // Nueva navegación
+          toggleMenu();
+        }}>
+          <Text style={styles.menuText}>Crear Dieta</Text>
         </Pressable>
         <Pressable style={styles.menuItem} onPress={() => {}}>
           <Text style={styles.menuText}>Calendario</Text>
