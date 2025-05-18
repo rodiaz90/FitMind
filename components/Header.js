@@ -104,7 +104,10 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
         }}>
           <Text style={styles.menuText}>Crear Dieta</Text>
         </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {}}>
+        <Pressable style={styles.menuItem} onPress={() => { // <--- MODIFICAR ESTE BLOQUE
+          onNavigate('calendario'); // <--- CAMBIAR AQUÍ
+          toggleMenu();
+        }}>
           <Text style={styles.menuText}>Calendario</Text>
         </Pressable>
         <Pressable style={styles.menuItem} onPress={() => {}}>

@@ -17,6 +17,7 @@ import Dashboard from "./app/Dashboard";
 import Profile from "./app/Profile";
 import RutinaChatScreen from "./app/RutinasChatScreen";
 import DietasChatScreen from "./app/DietasChatScreen"; // Importar la nueva pantalla
+import CalendarioScreen from "./app/CalendarioScreen"; // <--- AÑADIR ESTA LÍNEA
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
@@ -110,8 +111,18 @@ export default function App() {
               }} />
             )}
 
-            {currentScreen === "dieta" && ( // Añadir la nueva pantalla
+            {currentScreen === "dieta" && ( 
               <DietasChatScreen onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
+            )}
+
+            {currentScreen === "calendario" && ( // <--- AÑADIR ESTE BLOQUE
+              <CalendarioScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
                 } else {
