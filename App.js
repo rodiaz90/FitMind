@@ -18,6 +18,7 @@ import Profile from "./app/Profile";
 import RutinaChatScreen from "./app/RutinasChatScreen";
 import DietasChatScreen from "./app/DietasChatScreen"; // Importar la nueva pantalla
 import CalendarioScreen from "./app/CalendarioScreen"; // <--- AÑADIR ESTA LÍNEA
+import EjerciciosScreen from "./app/EjerciciosScreen"; // <--- AÑADIR ESTA LÍNEA
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
@@ -121,8 +122,18 @@ export default function App() {
               }} />
             )}
 
-            {currentScreen === "calendario" && ( // <--- AÑADIR ESTE BLOQUE
+            {currentScreen === "calendario" && (
               <CalendarioScreen onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
+            )}
+
+            {currentScreen === "ejercicios" && ( // <--- AÑADIR ESTE BLOQUE
+              <EjerciciosScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
                 } else {

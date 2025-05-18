@@ -11,7 +11,7 @@ const Footer = () => {
           <Text style={styles.link}>CONTACTO</Text>
         </View>
       </View>
-      <Text style={styles.copyright}>© 2024 FitMind. Todos los derechos reservados.</Text>
+      <Text style={styles.copyright}>© 2025 FitMind. Todos los derechos reservados.</Text>
     </View>
   );
 };
