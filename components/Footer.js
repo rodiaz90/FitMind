@@ -1,13 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
-const Footer = () => {
+const Footer = ({ onNavigate }) => {
   return (
     <View style={styles.footer}>
       <View style={styles.footerContent}>
         <Text style={styles.footerText}>FITMIND</Text>
         <View style={styles.footerLinks}>
-          <Text style={styles.link}>LEGAL</Text>
+          <TouchableOpacity onPress={() => onNavigate('legal')}>
+            <Text style={styles.link}>LEGAL</Text>
+          </TouchableOpacity>
           <Text style={styles.link}>CONTACTO</Text>
         </View>
       </View>

@@ -90,7 +90,7 @@ export default function CalendarioScreen({ onNavigate }) {
               style={styles.calendar}
             />
           </View>
-          <Footer />
+          <Footer onNavigate={onNavigate} />
         </ScrollView>
       </ImageBackground>
     </View>

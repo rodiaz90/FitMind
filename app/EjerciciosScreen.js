@@ -126,7 +126,7 @@ export default function EjerciciosScreen({ onNavigate }) {
               </Text>
             </View>
           )}
-          <Footer />
+          <Footer onNavigate={onNavigate} />
         </ScrollView>
       </ImageBackground>
     </View>

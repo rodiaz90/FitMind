@@ -304,7 +304,7 @@ const Profile = ({ onNavigate }) => {
               {renderField('lesiones', profile.injuries, 'injuries')}
             </View>
           </View>
-          <Footer />
+          <Footer onNavigate={onNavigate} />
         </ScrollView>
       </ImageBackground>
     </View>

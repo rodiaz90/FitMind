@@ -102,7 +102,7 @@ const Dashboard = ({ onNavigate }) => {
               </View>
             )}
           </View>
-          <Footer />
+          <Footer onNavigate={onNavigate} />
         </ScrollView>
       </ImageBackground>
     </View>

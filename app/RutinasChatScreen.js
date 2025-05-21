@@ -168,7 +168,7 @@ Formato y Estilo de Respuesta:
               </Text>
             </View>
           )}
-          <Footer />
+          <Footer onNavigate={onNavigate} />
         </ScrollView>
       </ImageBackground>
     </View>
