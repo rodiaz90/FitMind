@@ -126,8 +126,9 @@ export default function EjerciciosScreen({ onNavigate }) {
               </Text>
             </View>
           )}
-          <Footer onNavigate={onNavigate} />
+          /* Footer removido de aquí */
         </ScrollView>
+        <Footer onNavigate={onNavigate} /> {/* Footer movido aquí */}
       </ImageBackground>
     </View>
   );

@@ -7,7 +7,7 @@ export default function LegalScreen({ onNavigate }) {
   return (
     <View style={styles.mainContainer}>
       <ImageBackground
-        source={require('../assets/backgroundDashboard.jpg')} // Puedes usar un fondo genérico o uno específico
+        source={require('../assets/backgroundDashboard.jpg')} 
         style={styles.background}
       >
         <Header isLoggedIn={true} onNavigate={onNavigate} />
@@ -48,8 +48,9 @@ export default function LegalScreen({ onNavigate }) {
               Última actualización: [Fecha Actual]
             </Text>
           </View>
-          <Footer onNavigate={onNavigate} />
+          {/* Footer removido de aquí */}
         </ScrollView>
+        <Footer onNavigate={onNavigate} /> {/* Footer movido aquí */}
       </ImageBackground>
     </View>
   );
@@ -64,8 +65,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  container: {
-    flex: 1,
+  container: { // Estilo para ScrollView
+    flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
   scrollContent: {
     padding: 20,

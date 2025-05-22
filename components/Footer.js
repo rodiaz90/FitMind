@@ -15,7 +15,7 @@ const Footer = ({ onNavigate }) => {
           </TouchableOpacity>
         </View>
       </View>
-      <Text style={styles.copyright}>© 2025 FitMind. Todos los derechos reservados.</Text>
+      <Text style={styles.copyright}></Text>
     </View>
   );
 };

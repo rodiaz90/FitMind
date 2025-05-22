@@ -4,7 +4,7 @@ import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
-const Dashboard = ({ onNavigate }) => {
+export default function Dashboard({ onNavigate }) {
   const screenWidth = Dimensions.get('window').width;
 
   const chartData = {
@@ -47,21 +47,16 @@ const Dashboard = ({ onNavigate }) => {
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.gridContainer}>
-            {/* Rutina Activa */}
             {renderCard('Rutina Activa', 
               <View>
-                {/* Contenido de rutina activa */}
               </View>
             )}
   
-            {/* Calendario de Entrenamientos */}
             {renderCard('Calendario de Entrenamientos', 
               <View>
-                {/* Implementar calendario */}
               </View>
             )}
   
-            {/* Gráfico de Progreso */}
             {renderCard('Progreso de Entrenamientos', 
               <LineChart
                 data={chartData}
@@ -74,36 +69,28 @@ const Dashboard = ({ onNavigate }) => {
               { height: 300 }
             )}
   
-            {/* Estadísticas Físicas */}
             {renderCard('Estadísticas Físicas', 
               <View>
-                {/* Implementar estadísticas */}
               </View>
             )}
   
-            {/* Resumen Semanal */}
             {renderCard('Resumen Semanal', 
               <View>
-                {/* Implementar resumen */}
               </View>
             )}
   
-            {/* Recordatorios */}
             {renderCard('Recordatorios', 
               <View>
-                {/* Implementar recordatorios */}
               </View>
             )}
   
-            {/* Notas Personales */}
             {renderCard('Notas Personales', 
               <View>
-                {/* Implementar notas */}
               </View>
             )}
           </View>
-          <Footer onNavigate={onNavigate} />
         </ScrollView>
+        <Footer onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -118,8 +105,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  container: {
-    flex: 1,
+  container: { // Estilo para ScrollView
+    flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
   scrollContent: {
     padding: 16,
@@ -151,5 +138,3 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   }
 });
-
-export default Dashboard;

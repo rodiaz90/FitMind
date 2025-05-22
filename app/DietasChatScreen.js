@@ -122,95 +122,95 @@ Formato y Estilo de Respuesta:
               </Text>
             </View>
           )}
-          <Footer onNavigate={onNavigate} />
         </ScrollView>
-      </ImageBackground>
-    </View>
-  );
-}
+        <Footer onNavigate={onNavigate} /> 
+          </ImageBackground>
+        </View>
+      );
+    }
 
-const styles = StyleSheet.create({
-  mainContainer: {
-    flex: 1,
-  },
-  background: {
-    flex: 1,
-    width: '100%',
-    height: '100%',
-  },
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: 40,
-    flexGrow: 1,
-  },
-  controlsContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderRadius: 10,
-    padding: 20,
-    marginBottom: 20,
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 10,
-  },
-  instructions: {
-    fontSize: 16,
-    color: '#555',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  generateButton: {
-    backgroundColor: '#800020',
-    paddingVertical: 12,
-    paddingHorizontal: 30,
-    borderRadius: 25,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    elevation: 5,
-  },
-  generateButtonText: {
-    color: 'white',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  loader: {
-    marginTop: 30,
-  },
-  messageContainer: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    borderRadius: 10,
-    padding: 15,
-    marginBottom: 15,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-    elevation: 3,
-  },
-  message: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#333',
-  },
-  placeholderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    minHeight: 200, // Para asegurar que sea visible
-  },
-  placeholderText: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-  },
-});
+    const styles = StyleSheet.create({
+      mainContainer: {
+        flex: 1,
+      },
+      background: {
+        flex: 1,
+        width: '100%',
+        height: '100%',
+      },
+      container: { // Estilo para ScrollView
+        flex: 1, // Asegura que ScrollView tome el espacio disponible
+      },
+      scrollContent: {
+        padding: 20,
+        paddingTop: Platform.OS === 'ios' ? 140 : 120,
+        paddingBottom: 40,
+        flexGrow: 1,
+      },
+      controlsContainer: {
+        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+        borderRadius: 10,
+        padding: 20,
+        marginBottom: 20,
+        alignItems: 'center',
+      },
+      title: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        color: '#333',
+        marginBottom: 10,
+      },
+      instructions: {
+        fontSize: 16,
+        color: '#555',
+        textAlign: 'center',
+        marginBottom: 20,
+      },
+      generateButton: {
+        backgroundColor: '#800020',
+        paddingVertical: 12,
+        paddingHorizontal: 30,
+        borderRadius: 25,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 3,
+        elevation: 5,
+      },
+      generateButtonText: {
+        color: 'white',
+        fontSize: 16,
+        fontWeight: 'bold',
+      },
+      loader: {
+        marginTop: 30,
+      },
+      messageContainer: {
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        borderRadius: 10,
+        padding: 15,
+        marginBottom: 15,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.2,
+        shadowRadius: 2,
+        elevation: 3,
+      },
+      message: {
+        fontSize: 15,
+        lineHeight: 22,
+        color: '#333',
+      },
+      placeholderContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+        minHeight: 200, // Para asegurar que sea visible
+      },
+      placeholderText: {
+        fontSize: 16,
+        color: '#666',
+        textAlign: 'center',
+      },
+    });

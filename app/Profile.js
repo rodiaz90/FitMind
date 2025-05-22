@@ -164,10 +164,7 @@ const Profile = ({ onNavigate }) => {
                 .eq('user_id', user.id)
                 .single();
 
-              // Handle potential error from single() if no row is found or multiple rows are found
-              // For our custom wrapper, single() returns the direct response from the server.
-              // The server's /api/data/:table with single:true returns response.data from Supabase SDK's .single()
-              // which is { data, error }
+          
               if (fetchError && fetchError.message && !fetchError.message.toLowerCase().includes('no rows found') && fetchError.code !== 'PGRST116') {
                  // If it's an actual error other than "no rows found"
                 throw fetchError;
@@ -266,16 +263,16 @@ const Profile = ({ onNavigate }) => {
 
   return (
     <View style={styles.mainContainer}>
-      <ImageBackground 
+      <ImageBackground
         source={require('../assets/backgroundDashboard.jpg')}
         style={styles.background}
       >
         <Header isLoggedIn={true} onNavigate={onNavigate} />
         <ScrollView 
-          style={styles.container}
-          contentContainerStyle={styles.scrollContent}
+          style={styles.container} 
+          contentContainerStyle={styles.scrollContent} // MODIFICADO AQUÍ
         >
-          <View style={styles.card}>
+          <View style={styles.profileHeader}>
             <View style={styles.headerContainer}>
               <Text style={styles.title}>Perfil de Usuario</Text>
               <TouchableOpacity 
@@ -304,8 +301,9 @@ const Profile = ({ onNavigate }) => {
               {renderField('lesiones', profile.injuries, 'injuries')}
             </View>
           </View>
-          <Footer onNavigate={onNavigate} />
+        
         </ScrollView>
+        <Footer onNavigate={onNavigate} />
       </ImageBackground>
     </View>
   );
@@ -320,13 +318,20 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  container: {
-    flex: 1,
+  container: { // Estilo para ScrollView
+    flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
   scrollContent: {
     padding: 16,
     paddingTop: Platform.OS === 'ios' ? 140 : 120,
     paddingBottom: 40,
+    // flexGrow: 1, // Puedes añadir esto si el contenido es más pequeño que la pantalla y quieres que se expanda
+  },
+  profileHeader: { // AÑADIDO AQUÍ
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 10,
+    padding: 20,
+    marginBottom: 20, // O el margen que consideres adecuado
   },
   card: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',

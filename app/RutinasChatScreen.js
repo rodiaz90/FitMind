@@ -168,8 +168,8 @@ Formato y Estilo de Respuesta:
               </Text>
             </View>
           )}
-          <Footer onNavigate={onNavigate} />
         </ScrollView>
+        <Footer onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   container: {
-    flex: 1,
+    flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
   scrollContent: {
     padding: 20,

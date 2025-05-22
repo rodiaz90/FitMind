@@ -28,7 +28,7 @@ export default function CalendarioScreen({ onNavigate }) {
   return (
     <View style={styles.mainContainer}>
       <ImageBackground 
-        source={require('../assets/backgroundDashboard.jpg')} // Puedes usar el mismo fondo o uno nuevo
+        source={require('../assets/backgroundDashboard.jpg')} 
         style={styles.background}
       >
         <Header isLoggedIn={true} onNavigate={onNavigate} />
@@ -90,8 +90,8 @@ export default function CalendarioScreen({ onNavigate }) {
               style={styles.calendar}
             />
           </View>
-          <Footer onNavigate={onNavigate} />
         </ScrollView>
+        <Footer onNavigate={onNavigate} />
       </ImageBackground>
     </View>
   );
@@ -106,8 +106,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  container: {
-    flex: 1,
+  container: { // Estilo para ScrollView
+    flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
   scrollContent: {
     padding: 20,
