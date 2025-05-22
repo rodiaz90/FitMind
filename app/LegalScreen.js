@@ -48,9 +48,8 @@ export default function LegalScreen({ onNavigate }) {
               Última actualización: [Fecha Actual]
             </Text>
           </View>
-          {/* Footer removido de aquí */}
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> {/* Footer movido aquí */}
+        <Footer onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );

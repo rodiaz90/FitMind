@@ -3,7 +3,6 @@ import { View, Text, ScrollView, StyleSheet, ImageBackground, Platform, Touchabl
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
-// Datos de ejemplo para los ejercicios con propiedad "grupo"
 const ejerciciosData = [
   // Pecho
   { id: '1', nombre: 'Press de Banca con Barra', descripcion: 'Acuéstate en un banco plano, agarra la barra con las manos un poco más anchas que los hombros. Baja la barra lentamente hasta el pecho y luego empújala hacia arriba hasta la posición inicial.', grupo: 'Pecho' },
@@ -87,7 +86,7 @@ export default function EjerciciosScreen({ onNavigate }) {
             <ScrollView 
               horizontal 
               showsHorizontalScrollIndicator={false} 
-              style={{ height: 50 }} // Añade esta línea para dar altura al ScrollView
+              style={{ height: 50 }} 
               contentContainerStyle={styles.filterScroll}
             >
               {gruposMuscularesUnicos.map((grupo) => (
@@ -126,9 +125,8 @@ export default function EjerciciosScreen({ onNavigate }) {
               </Text>
             </View>
           )}
-          /* Footer removido de aquí */
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> {/* Footer movido aquí */}
+        <Footer onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -148,8 +146,8 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120, // Ajustado para el header
-    paddingBottom: 40, // Espacio para el footer
+    paddingTop: Platform.OS === 'ios' ? 140 : 120, 
+    paddingBottom: 40, 
     flexGrow: 1,
   },
   titleCard: {
@@ -167,11 +165,11 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     marginBottom: 20,
-    minHeight: 50, // Asegurar que el contenedor tenga al menos 50px de altura
+    minHeight: 50, 
   },
   filterScroll: {
-    paddingHorizontal: 5, // Pequeño padding para que los botones no se peguen a los bordes
-    alignItems: 'center', // Centrar verticalmente los botones en el ScrollView
+    paddingHorizontal: 5, 
+    alignItems: 'center', 
   },
   filterButton: {
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
@@ -180,18 +178,18 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginHorizontal: 5,
     borderWidth: 1,
-    borderColor: '#800020', // Borde color granate
+    borderColor: '#800020', 
   },
   filterButtonActive: {
-    backgroundColor: '#800020', // Color granate para el botón activo
+    backgroundColor: '#800020', 
   },
   filterButtonText: {
-    color: '#800020', // Texto color granate
+    color: '#800020',
     fontSize: 14,
     fontWeight: '600',
   },
   filterButtonTextActive: {
-    color: '#fff', // Texto blanco para el botón activo
+    color: '#fff', 
   },
   ejercicioCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
@@ -207,7 +205,7 @@ const styles = StyleSheet.create({
   ejercicioNombre: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#800020', // Color granate para el nombre del ejercicio
+    color: '#800020', 
     marginBottom: 8,
   },
   ejercicioDescripcion: {

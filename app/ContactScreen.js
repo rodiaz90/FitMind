@@ -38,15 +38,6 @@ export default function ContactScreen({ onNavigate }) {
               </View>
             </TouchableOpacity>
 
-            {/* Ejemplo de cómo añadir más opciones de contacto */}
-            {/* <TouchableOpacity style={styles.contactItem} onPress={() => Linking.openURL('https://fitmind.com/faq')}>
-              <MaterialIcons name="help-outline" size={24} color="#800020" style={styles.icon} />
-              <View>
-                <Text style={styles.contactLabel}>Preguntas Frecuentes (FAQ)</Text>
-                <Text style={styles.contactValue}>Visita nuestra sección de FAQ</Text>
-              </View>
-            </TouchableOpacity> */}
-
             <Text style={styles.socialMediaTitle}>Síguenos en Redes Sociales</Text>
             <View style={styles.socialIconsContainer}>
               <TouchableOpacity onPress={() => Linking.openURL('https://instagram.com/fitmindapp')}>
@@ -56,7 +47,6 @@ export default function ContactScreen({ onNavigate }) {
                 <MaterialIcons name="facebook" size={30} color="#4267B2" style={styles.socialIcon} />
               </TouchableOpacity>
               <TouchableOpacity onPress={() => Linking.openURL('https://twitter.com/fitmindapp')}>
-                {/* Expo no tiene un icono directo para Twitter/X, puedes usar uno genérico o importar uno específico */}
                 <MaterialIcons name="alternate-email" size={30} color="#1DA1F2" style={styles.socialIcon} />
               </TouchableOpacity>
             </View>
@@ -65,9 +55,8 @@ export default function ContactScreen({ onNavigate }) {
               Haremos lo posible por responderte en un plazo de 24-48 horas hábiles.
             </Text>
           </View>
-          {/* Footer removido de aquí */}
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> {/* Footer movido aquí */}
+        <Footer onNavigate={onNavigate} />
       </ImageBackground>
     </View>
   );

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, FlatList, StyleSheet, ActivityIndicator, Platform, TouchableOpacity } from 'react-native'; // <--- AÑADIDO TouchableOpacity AQUÍ
+import { View, Text, TextInput, Button, FlatList, StyleSheet, ActivityIndicator, Platform, TouchableOpacity, KeyboardAvoidingView } from 'react-native'; // <--- AÑADIDO KeyboardAvoidingView AQUÍ
 import { sendMessageToChatGPT } from '../chatGptService';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -43,33 +43,40 @@ const ChatIAScreen = ({ onNavigate }) => {
 
   return (
     <View style={styles.mainContainer}>
-      <View style={styles.headerPlaceholder} /> {/* Placeholder para el Header */}
+      <View style={styles.headerPlaceholder} /> 
       <Header isLoggedIn={true} onNavigate={onNavigate} />
-      <FlatList
-        data={messages}
-        renderItem={renderMessage}
-        keyExtractor={(item, index) => index.toString()}
-        contentContainerStyle={styles.messagesList}
-        style={styles.chatList}
-      />
-      {loading && <ActivityIndicator size="small" color="#800020" style={styles.loadingIndicator} />}
-      <View style={styles.inputContainer}>
-        <TextInput
-          style={styles.input}
-          value={inputMessage}
-          onChangeText={setInputMessage}
-          placeholder="Escribe tu mensaje..."
-          editable={!loading}
-          placeholderTextColor="#999"
+      <KeyboardAvoidingView
+        style={{ flex: 1 }} // Asegura que KeyboardAvoidingView ocupe el espacio disponible
+        behavior="padding" 
+        keyboardVerticalOffset={0} // MODIFICADO AQUÍ
+        enabled 
+      >
+        <FlatList
+          data={messages}
+          renderItem={renderMessage}
+          keyExtractor={(item, index) => index.toString()}
+          contentContainerStyle={styles.messagesList}
+          style={styles.chatList} // chatList ya tiene flex: 1
         />
-        <TouchableOpacity
-          style={[styles.sendButton, loading && styles.sendButtonDisabled]}
-          onPress={handleSendMessage}
-          disabled={loading}
-        >
-          <Text style={styles.sendButtonText}>{loading ? 'Enviando...' : 'Enviar'}</Text>
-        </TouchableOpacity>
-      </View>
+        {loading && <ActivityIndicator size="small" color="#800020" style={styles.loadingIndicator} />}
+        <View style={styles.inputContainer}>
+          <TextInput
+            style={styles.input}
+            value={inputMessage}
+            onChangeText={setInputMessage}
+            placeholder="Escribe tu mensaje..."
+            editable={!loading}
+            placeholderTextColor="#999"
+          />
+          <TouchableOpacity
+            style={[styles.sendButton, loading && styles.sendButtonDisabled]}
+            onPress={handleSendMessage}
+            disabled={loading}
+          >
+            <Text style={styles.sendButtonText}>{loading ? 'Enviando...' : 'Enviar'}</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
       <Footer onNavigate={onNavigate} />
     </View>
   );
