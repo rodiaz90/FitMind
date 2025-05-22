@@ -125,6 +125,13 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
         }}>
           <Text style={styles.menuText}>Perfil</Text>
         </Pressable>
+        {/* Nuevo elemento del menú para el chat */}
+        <Pressable style={styles.menuItem} onPress={() => {
+          onNavigate('chat'); // Navega a la nueva pantalla 'chat'
+          toggleMenu();
+        }}>
+          <Text style={styles.menuText}>Chat IA</Text>
+        </Pressable>
       </Animated.View>
     </View>
   );

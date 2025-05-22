@@ -21,6 +21,7 @@ import CalendarioScreen from "./app/CalendarioScreen"; // <--- AÑADIR ESTA LÍN
 import EjerciciosScreen from "./app/EjerciciosScreen"; // <--- AÑADIR ESTA LÍNEA
 import LegalScreen from "./app/LegalScreen"; // <--- AÑADIR ESTA LÍNEA
 import ContactScreen from "./app/ContactScreen"; // <--- AÑADIR ESTA LÍNEA
+import ChatIAScreen from "./app/ChatIAScreen"; // <--- AÑADIR ESTA LÍNEA
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
@@ -114,7 +115,7 @@ export default function App() {
               }} />
             )}
 
-            {currentScreen === "dieta" && ( 
+            {currentScreen === "dieta" && (
               <DietasChatScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
@@ -156,6 +157,16 @@ export default function App() {
 
             {currentScreen === "contact" && ( // <--- AÑADIR ESTE BLOQUE
               <ContactScreen onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
+            )}
+
+            {currentScreen === "chat" && ( // <--- AÑADIR ESTE BLOQUE
+              <ChatIAScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
                 } else {
