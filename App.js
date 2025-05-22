@@ -20,6 +20,7 @@ import DietasChatScreen from "./app/DietasChatScreen"; // Importar la nueva pant
 import CalendarioScreen from "./app/CalendarioScreen"; // <--- AÑADIR ESTA LÍNEA
 import EjerciciosScreen from "./app/EjerciciosScreen"; // <--- AÑADIR ESTA LÍNEA
 import LegalScreen from "./app/LegalScreen"; // <--- AÑADIR ESTA LÍNEA
+import ContactScreen from "./app/ContactScreen"; // <--- AÑADIR ESTA LÍNEA
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
@@ -145,6 +146,16 @@ export default function App() {
 
             {currentScreen === "legal" && ( // <--- AÑADIR ESTE BLOQUE
               <LegalScreen onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
+            )}
+
+            {currentScreen === "contact" && ( // <--- AÑADIR ESTE BLOQUE
+              <ContactScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
                 } else {

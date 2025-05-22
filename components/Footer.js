@@ -10,7 +10,9 @@ const Footer = ({ onNavigate }) => {
           <TouchableOpacity onPress={() => onNavigate('legal')}>
             <Text style={styles.link}>LEGAL</Text>
           </TouchableOpacity>
-          <Text style={styles.link}>CONTACTO</Text>
+          <TouchableOpacity onPress={() => onNavigate('contact')}>
+            <Text style={styles.link}>CONTACTO</Text>
+          </TouchableOpacity>
         </View>
       </View>
       <Text style={styles.copyright}>© 2025 FitMind. Todos los derechos reservados.</Text>
