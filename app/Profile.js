@@ -156,80 +156,67 @@ const Profile = ({ onNavigate }) => {
               const { data: { user } } = await supabase.auth.getUser();
               if (!user) throw new Error('No se encontró usuario');
               
-              console.log('Usuario encontrado:', user.id);
+              console.log('Usuario encontrado para guardar perfil:', user.id);
+
+              const profileDataToSave = {
+                nombre: tempProfile.name,
+                sexo: tempProfile.gender,
+                edad: parseInt(tempProfile.age, 10) || 0,
+                peso: parseFloat(tempProfile.weight) || 0,
+                altura: parseInt(tempProfile.height, 10) || 0,
+                dias_por_semana: parseInt(tempProfile.trainingDays, 10) || 0,
+                tiempo_por_sesion: parseInt(tempProfile.trainingDuration, 10) || 0,
+                nivel: tempProfile.experienceLevel,
+                objetivo: tempProfile.trainingPhase,
+                equipamiento: tempProfile.equipment, // Asegúrate que estos campos existen en tempProfile
+                lesiones: tempProfile.injuries,     // Asegúrate que estos campos existen en tempProfile
+                // user_id no se incluye aquí porque se usa en el filtro, no en los datos a actualizar directamente
+              };
+              console.log('Datos del perfil a guardar:', profileDataToSave);
+
               // Primero verificamos si existe un perfil para este usuario
-              const { data: existingProfileArray, error: fetchError } = await supabase // supabase.from().select().eq().single() returns { data, error }
+              const { data: existingProfile, error: fetchError } = await supabase
                 .from('profiles')
-                .select('*')
+                .select('id') // Solo necesitamos saber si existe
                 .eq('user_id', user.id)
                 .single();
 
-          
-              if (fetchError && fetchError.message && !fetchError.message.toLowerCase().includes('no rows found') && fetchError.code !== 'PGRST116') {
-                 // If it's an actual error other than "no rows found"
+              if (fetchError && fetchError.code !== 'PGRST116') { // PGRST116 = no rows found, lo cual es esperado si es nuevo
+                console.error('Error al verificar perfil existente:', fetchError);
                 throw fetchError;
               }
-              
-              const existingProfile = existingProfileArray; // data from single() is the profile object or null
 
-              let result; // To store the result of insert or update operation
-              
+              let response;
               if (existingProfile) {
-                // Si existe, actualizamos
-                result = await supabase
+                // Actualizar perfil existente
+                console.log('Actualizando perfil existente para user_id:', user.id);
+                response = await supabase
                   .from('profiles')
                   .update(
-                    { // Objeto de datos a actualizar
-                      nombre: tempProfile.name,
-                      sexo: tempProfile.gender,
-                      edad: parseInt(tempProfile.age),
-                      peso: parseFloat(tempProfile.weight),
-                      altura: parseFloat(tempProfile.height),
-                      dias_por_semana: parseInt(tempProfile.trainingDays),
-                      tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
-                      nivel: tempProfile.experienceLevel,
-                      objetivo: tempProfile.trainingPhase,
-                      equipamiento: tempProfile.equipment, // <--- AÑADIDO AQUÍ
-                      lesiones: tempProfile.injuries  
-                    },
-                    { user_id: user.id } // Objeto de filtros para la condición match
+                    profileDataToSave,
+                    [{ column: 'user_id', operator: 'eq', value: user.id }] // <--- CORRECCIÓN AQUÍ
                   );
               } else {
-                // Si no existe, insertamos
-                result = await supabase
+                // Insertar nuevo perfil
+                console.log('Insertando nuevo perfil para user_id:', user.id);
+                response = await supabase
                   .from('profiles')
-                  .insert([{
-                    user_id: user.id,
-                    nombre: tempProfile.name,
-                    sexo: tempProfile.gender,
-                    edad: parseInt(tempProfile.age),
-                    peso: parseFloat(tempProfile.weight),
-                    altura: parseFloat(tempProfile.height),
-                    dias_por_semana: parseInt(tempProfile.trainingDays),
-                    tiempo_por_sesion: parseInt(tempProfile.trainingDuration),
-                    nivel: tempProfile.experienceLevel,
-                    objetivo: tempProfile.trainingPhase,
-                    equipamiento: tempProfile.equipment, // <--- AÑADIDO AQUÍ
-                    lesiones: tempProfile.injuries  
-                  }]);
+                  .insert({ ...profileDataToSave, user_id: user.id });
               }
 
-              // Tu wrapper de supabase.js devuelve la respuesta del backend directamente.
-              // El backend devuelve { data, error } para las operaciones de Supabase.
-              if (result.error) {
-                console.error('Error en la operación de base de datos:', result.error);
-                throw result.error;
+              if (response.error) {
+                console.error('Error de Supabase al guardar el perfil:', response.error);
+                throw new Error(response.error.message || 'Error al guardar el perfil.');
               }
 
-              console.log('Perfil actualizado exitosamente');
+              console.log('Perfil guardado/actualizado con éxito:', response.data);
+              setProfile(tempProfile); // Actualizar el estado principal del perfil
               setIsEditing(false);
-              setProfile(tempProfile); // Actualiza el perfil local con los datos temporales guardados
-              Alert.alert('Éxito', 'Perfil actualizado correctamente');
-              
-              await fetchProfile(); // Vuelve a cargar el perfil para asegurar consistencia
+              Alert.alert('Éxito', 'Perfil guardado correctamente.');
+
             } catch (error) {
-              console.error('Error detallado:', error);
-              Alert.alert('Error', 'No se pudo actualizar el perfil: ' + error.message);
+              console.error('Error detallado al guardar el perfil:', error);
+              Alert.alert('Error', `No se pudo guardar el perfil: ${error.message}`);
             }
           }
         }

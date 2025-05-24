@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, ImageBackground, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, ImageBackground, Platform, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { supabase } from '../lib/supabase'; // Import Supabase
 
 const ejerciciosData = [
   // Pecho
@@ -58,6 +59,82 @@ const gruposMuscularesUnicos = ['Todos', ...new Set(ejerciciosData.map(e => e.gr
 export default function EjerciciosScreen({ onNavigate }) {
   const [selectedGroup, setSelectedGroup] = useState('Todos');
   const [filteredEjercicios, setFilteredEjercicios] = useState(ejerciciosData);
+  const [pesos, setPesos] = useState({}); // { [exerciseId]: "weightString" }
+
+  // Nuevos estados
+  const [user, setUser] = useState(null);
+  const [loadingInitialData, setLoadingInitialData] = useState(true);
+  const [savingStates, setSavingStates] = useState({}); // { [exerciseId]: boolean }
+  const [exerciseHistoryIds, setExerciseHistoryIds] = useState({}); // { [exerciseId]: 'history_record_uuid' }
+
+  // Fetch user on component mount
+  useEffect(() => {
+    const fetchCurrentUser = async () => {
+      setLoadingInitialData(true);
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) {
+          Alert.alert('Error', 'No se pudo obtener la sesión del usuario.');
+          console.error('Error fetching user:', error.message);
+          setUser(null);
+        } else if (data?.user) {
+          setUser(data.user);
+        } else {
+          // No es un error, simplemente no hay usuario. Podría ser una pantalla pública o pre-login.
+          // Alert.alert('Info', 'No hay usuario activo.'); 
+          setUser(null);
+        }
+      } catch (e) {
+        Alert.alert('Error', 'Ocurrió un problema al verificar el usuario.');
+        console.error('Exception fetching user:', e.message);
+        setUser(null);
+      }
+      // setLoadingInitialData se manejará en el efecto de carga de historial o si no hay usuario
+    };
+    fetchCurrentUser();
+  }, []);
+
+  // Load exercise history when user is available
+  useEffect(() => {
+    if (user && user.id) {
+      loadUserExerciseHistory(user.id);
+    } else {
+      setLoadingInitialData(false); // No user, so no data to load
+      setPesos({}); // Clear any existing pesos
+      setExerciseHistoryIds({});
+    }
+  }, [user]);
+
+  const loadUserExerciseHistory = async (userId) => {
+    setLoadingInitialData(true);
+    try {
+      const { data, error } = await supabase
+        .from('exercise_history')
+        .select('id, exercise_id, weight')
+        .eq('user_id', userId);
+
+      if (error) {
+        throw error;
+      }
+
+      const newPesos = {};
+      const newHistoryIds = {};
+      if (data) {
+        data.forEach(record => {
+          newPesos[record.exercise_id] = record.weight !== null ? record.weight.toString() : '';
+          newHistoryIds[record.exercise_id] = record.id;
+        });
+      }
+      setPesos(newPesos);
+      setExerciseHistoryIds(newHistoryIds);
+
+    } catch (error) {
+      Alert.alert('Error', 'No se pudo cargar el historial de ejercicios.');
+      console.error('Error loading exercise history:', error.message);
+    } finally {
+      setLoadingInitialData(false);
+    }
+  };
 
   useEffect(() => {
     if (selectedGroup === 'Todos') {
@@ -66,6 +143,121 @@ export default function EjerciciosScreen({ onNavigate }) {
       setFilteredEjercicios(ejerciciosData.filter(ejercicio => ejercicio.grupo === selectedGroup));
     }
   }, [selectedGroup]);
+
+  const handlePesoChange = (id, texto) => {
+    const valorNumerico = texto.replace(/[^0-9.]/g, '');
+    const parts = valorNumerico.split('.');
+    let processedValue = valorNumerico;
+    if (parts.length > 2) {
+      processedValue = parts[0] + '.' + parts.slice(1).join('');
+    }
+    setPesos(prevPesos => ({
+      ...prevPesos,
+      [id]: processedValue,
+    }));
+  };
+
+  const incrementarPeso = (id) => {
+    setPesos(prevPesos => {
+      const currentVal = parseFloat(prevPesos[id]) || 0;
+      return {
+        ...prevPesos,
+        [id]: (currentVal + 1).toString(),
+      };
+    });
+  };
+
+  const decrementarPeso = (id) => {
+    setPesos(prevPesos => {
+      const currentVal = parseFloat(prevPesos[id]) || 0;
+      return {
+        ...prevPesos,
+        [id]: Math.max(0, currentVal - 1).toString(),
+      };
+    });
+  };
+
+  const handleGuardarPeso = async (ejercicioId) => {
+    if (!user) {
+      Alert.alert('Error', 'Debes iniciar sesión para guardar pesos.');
+      return;
+    }
+
+    const currentWeightString = pesos[ejercicioId]?.toString().trim() || '';
+    let weightToSave;
+
+    if (currentWeightString === '') {
+      weightToSave = 0;
+    } else {
+      const num = parseFloat(currentWeightString);
+      if (isNaN(num) || num < 0) {
+        Alert.alert('Entrada Inválida', `El valor "${currentWeightString}" no es un peso válido. Por favor, ingrese un número positivo o 0.`);
+        // Opcional: podrías resetear el valor en el estado a '0' o al valor anterior válido
+        // setPesos(prev => ({ ...prev, [ejercicioId]: '0' })); 
+        return; // No continuar con el guardado
+      }
+      weightToSave = num;
+    }
+
+    setSavingStates(prev => ({ ...prev, [ejercicioId]: true }));
+
+    try {
+      const historyId = exerciseHistoryIds[ejercicioId];
+      let response;
+
+      if (historyId) {
+        // Actualizar registro existente
+        response = await supabase
+          .from('exercise_history')
+          .update(
+            { weight: weightToSave, user_id: user.id, exercise_id: ejercicioId },
+            [{ column: 'id', operator: 'eq', value: historyId }] // <--- CORRECCIÓN AQUÍ
+          );
+      } else {
+        // Insertar nuevo registro
+        response = await supabase
+          .from('exercise_history')
+          .insert({
+            user_id: user.id,
+            exercise_id: ejercicioId,
+            weight: weightToSave,
+          });
+        // Si la inserción fue exitosa y devuelve el nuevo ID (depende de tu backend)
+        if (response.data && response.data.length > 0 && response.data[0].id) {
+          setExerciseHistoryIds(prev => ({ ...prev, [ejercicioId]: response.data[0].id }));
+        }
+      }
+
+      if (response.error) {
+        console.error('Supabase error for table exercise_history, action update/insert:', response.error);
+        throw new Error(response.error.message || 'Error al guardar el peso.');
+      }
+
+      // Actualizar el peso en el estado local después de un guardado exitoso
+      // Esto es importante si 'weightToSave' fue procesado (ej. de string vacío a 0)
+      setPesos(prevPesos => ({
+        ...prevPesos,
+        [ejercicioId]: weightToSave.toString(), 
+      }));
+
+      // Alert.alert('Éxito', `Peso para ${ejercicioId} guardado: ${weightToSave} kg.`);
+    } catch (error) {
+      console.error('Error saving weight:', error);
+      Alert.alert('Error', `No se pudo guardar el peso: ${error.message}`);
+    } finally {
+      setSavingStates(prev => ({ ...prev, [ejercicioId]: false }));
+    }
+  };
+  
+  if (loadingInitialData && !user) { // Muestra carga solo si el usuario aún no se ha determinado
+    return (
+      <View style={styles.fullScreenLoader}>
+        <ActivityIndicator size="large" color="#800020" />
+        <Text style={styles.loaderText}>Verificando usuario...</Text>
+      </View>
+    );
+  }
+
 
   return (
     <View style={styles.mainContainer}>
@@ -116,17 +308,46 @@ export default function EjerciciosScreen({ onNavigate }) {
               <View key={ejercicio.id} style={styles.ejercicioCard}>
                 <Text style={styles.ejercicioNombre}>{ejercicio.nombre}</Text>
                 <Text style={styles.ejercicioDescripcion}>{ejercicio.descripcion}</Text>
+                <View style={styles.pesoContainer}>
+                  <Text style={styles.pesoLabel}>Peso (kg):</Text>
+                  <View style={styles.pesoInputContainer}>
+                    <TouchableOpacity onPress={() => decrementarPeso(ejercicio.id)} style={styles.pesoButton} disabled={savingStates[ejercicio.id]}>
+                      <Text style={styles.pesoButtonText}>-</Text>
+                    </TouchableOpacity>
+                    <TextInput
+                      style={styles.pesoInput}
+                      keyboardType="decimal-pad" // Cambiado para permitir decimales más fácilmente
+                      value={pesos[ejercicio.id]?.toString() || ''}
+                      onChangeText={(texto) => handlePesoChange(ejercicio.id, texto)}
+                      placeholder="0"
+                      placeholderTextColor="#aaa"
+                      editable={!savingStates[ejercicio.id]}
+                    />
+                    <TouchableOpacity onPress={() => incrementarPeso(ejercicio.id)} style={styles.pesoButton} disabled={savingStates[ejercicio.id]}>
+                      <Text style={styles.pesoButtonText}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                {user && ( // Solo mostrar botón de guardar si hay un usuario
+                  <TouchableOpacity
+                    style={[styles.saveButton, (savingStates[ejercicio.id] || loadingInitialData) && styles.saveButtonDisabled]}
+                    onPress={() => handleGuardarPeso(ejercicio.id)}
+                    disabled={savingStates[ejercicio.id] || loadingInitialData}
+                  >
+                    {savingStates[ejercicio.id] ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text style={styles.saveButtonText}>Guardar Peso</Text>
+                    )}
+                  </TouchableOpacity>
+                )}
               </View>
             ))
           ) : (
-            <View style={styles.noEjerciciosCard}>
-              <Text style={styles.noEjerciciosText}>
-                No hay ejercicios para el grupo muscular seleccionado.
-              </Text>
-            </View>
+            <Text style={styles.noEjerciciosText}>No hay ejercicios para mostrar en este grupo.</Text>
           )}
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> 
+        <Footer onNavigate={onNavigate} />
       </ImageBackground>
     </View>
   );
@@ -146,15 +367,14 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120, 
-    paddingBottom: 40, 
+    paddingTop: Platform.OS === 'ios' ? 140 : 120,
+    paddingBottom: 80, // Espacio para el footer y botón de guardar
     flexGrow: 1,
   },
   titleCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 10,
-    paddingVertical: 15,
-    paddingHorizontal: 20,
+    padding: 15,
     marginBottom: 20,
     alignItems: 'center',
   },
@@ -165,31 +385,31 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     marginBottom: 20,
-    minHeight: 50, 
+    height: 50, // Asegúrate que tenga altura para el scroll horizontal
   },
   filterScroll: {
-    paddingHorizontal: 5, 
-    alignItems: 'center', 
+    alignItems: 'center', // Centra los botones si no llenan el espacio
   },
   filterButton: {
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    paddingVertical: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.7)',
+    paddingVertical: 8,
     paddingHorizontal: 15,
     borderRadius: 20,
     marginHorizontal: 5,
     borderWidth: 1,
-    borderColor: '#800020', 
+    borderColor: '#ddd',
   },
   filterButtonActive: {
-    backgroundColor: '#800020', 
+    backgroundColor: '#800020', // Granate
+    borderColor: '#800020',
   },
   filterButtonText: {
-    color: '#800020',
+    color: '#333',
     fontSize: 14,
-    fontWeight: '600',
   },
   filterButtonTextActive: {
-    color: '#fff', 
+    color: '#fff',
+    fontWeight: 'bold',
   },
   ejercicioCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
@@ -205,24 +425,92 @@ const styles = StyleSheet.create({
   ejercicioNombre: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#800020', 
-    marginBottom: 8,
+    color: '#800020', // Granate
+    marginBottom: 5,
   },
   ejercicioDescripcion: {
-    fontSize: 15,
-    color: '#555',
-    lineHeight: 22,
+    fontSize: 14,
+    color: '#444',
+    marginBottom: 10,
+    lineHeight: 20,
   },
-  noEjerciciosCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderRadius: 10,
-    padding: 20,
+  pesoContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 20,
+    justifyContent: 'space-between', // Para espaciar la etiqueta y el input
+    marginBottom: 10, // Espacio antes del botón Guardar
+  },
+  pesoLabel: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#333',
+    marginRight: 10,
+  },
+  pesoInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f0f0f0',
+    borderRadius: 8,
+    paddingHorizontal: 5, // Reducido para más espacio
+  },
+  pesoButton: {
+    paddingHorizontal: 12, // Aumentado para mejor toque
+    paddingVertical: 8,
+    backgroundColor: '#e0e0e0',
+    borderRadius: 5,
+  },
+  pesoButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  pesoInput: {
+    borderWidth: 0, // Quitar borde si está dentro de un contenedor estilizado
+    paddingVertical: Platform.OS === 'ios' ? 10 : 8,
+    paddingHorizontal: 10,
+    fontSize: 16,
+    textAlign: 'center',
+    minWidth: 50, // Ancho mínimo para el input
+    color: '#333',
+    backgroundColor: 'transparent', // El contenedor ya tiene fondo
   },
   noEjerciciosText: {
-    fontSize: 16,
-    color: '#555',
     textAlign: 'center',
+    fontSize: 16,
+    color: '#666',
+    marginTop: 30,
   },
+  saveButton: {
+    backgroundColor: '#28a745', // Verde para guardar
+    paddingVertical: 10,
+    paddingHorizontal: 15,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 10, // Espacio después del input de peso
+  },
+  saveButtonDisabled: {
+    backgroundColor: '#ccc',
+  },
+  saveButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  fullScreenLoader: { // Para el loader inicial de verificación de usuario
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.8)', // Fondo semi-transparente
+  },
+  centeredLoader: { // Para el loader de carga de historial
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 50, // Espacio para que se vea bien
+  },
+  loaderText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: '#333',
+  }
 });
