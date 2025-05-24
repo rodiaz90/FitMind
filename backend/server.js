@@ -98,18 +98,19 @@ app.post('/api/auth/signup', async (req, res) => {
 app.post('/api/data/:table', async (req, res) => {
   try {
     const { table } = req.params;
-    const { action, data, filters, single } = req.body;
+    const { action, data: requestData, filters, single, select: selectFields = '*' } = req.body; // Renombrado data a requestData
     
     let query = supabase.from(table);
     
     switch(action) {
       case 'select':
-        query = query.select(data);
+        query = query.select(requestData || selectFields); // requestData aquí son las columnas a seleccionar
         if (filters && filters.length > 0) {
           filters.forEach(filter => {
             if (filter.operator === 'eq') {
               query = query.eq(filter.column, filter.value);
             }
+            // Aquí podrías añadir más operadores de filtro si los necesitas (gt, lt, etc.)
           });
         }
         if (single) {
@@ -117,19 +118,53 @@ app.post('/api/data/:table', async (req, res) => {
         }
         break;
       case 'insert':
-        query = query.insert(data);
+        query = query.insert(requestData).select(selectFields); // Añadido .select()
         break;
       case 'update':
-        query = query.update(data).match(filters); // 'filters' se usa aquí
+        query = query.update(requestData);
+        if (filters && Array.isArray(filters)) {
+          filters.forEach(filter => {
+            if (filter.operator === 'eq') {
+              query = query.eq(filter.column, filter.value);
+            }
+            // Aquí podrías añadir más operadores de filtro si los necesitas (gt, lt, etc.)
+          });
+        } else if (filters && typeof filters === 'object' && Object.keys(filters).length > 0) {
+          query = query.match(filters);
+        }
+        query = query.select(selectFields); // Añadido .select()
+        break;
+      case 'delete':
+        query = query.delete();
+        if (filters && Array.isArray(filters)) {
+          filters.forEach(filter => {
+            if (filter.operator === 'eq') {
+              query = query.eq(filter.column, filter.value);
+            }
+            // Añadir más operadores si es necesario
+          });
+        } else if (filters && typeof filters === 'object' && Object.keys(filters).length > 0) {
+          query = query.match(filters);
+        }
+        // Opcionalmente, .select() para devolver los items eliminados, si es necesario
+        // query = query.select(selectFields); 
         break;
       default:
-        throw new Error('Acción no válida');
+        return res.status(400).json({ error: { message: 'Acción no válida' } });
     }
     
-    const result = await query;
-    res.json(result);
-  } catch (error) {
-    res.status(500).json({ error: error.message });
+    const { data: queryResultData, error: queryError } = await query;
+
+    if (queryError) {
+      console.error(`Supabase error for table ${table}, action ${action}:`, queryError);
+      return res.status(400).json({ data: null, error: { message: queryError.message, details: queryError.details, code: queryError.code } });
+    }
+    
+    res.json({ data: queryResultData, error: null });
+
+  } catch (error) { // Captura de errores generales del bloque try
+    console.error('Server error in /api/data/:table :', error);
+    res.status(500).json({ data: null, error: { message: error.message || 'Error interno del servidor' } });
   }
 });
 
