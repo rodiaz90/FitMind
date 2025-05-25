@@ -6,7 +6,7 @@ const BottomNavBar = ({ onNavigate }) => {
     <View style={styles.navBarWrapper}>
       <View style={styles.navBar}>
         <TouchableOpacity style={styles.navButton} onPress={() => onNavigate('dieta')}>
-          <Image source={require('../assets/rayo.png')} style={styles.icon} />
+          <Image source={require('../assets/bascula.png')} style={styles.icon} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.navButton} onPress={() => onNavigate('chat')}>
           <Image source={require('../assets/cerebro.png')} style={styles.icon} />
