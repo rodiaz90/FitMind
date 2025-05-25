@@ -311,9 +311,9 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
-    // flexGrow: 1, // Puedes añadir esto si el contenido es más pequeño que la pantalla y quieres que se expanda
+    paddingTop: Platform.OS === 'ios' ? 120 : 100, // Ajustar según altura del Header
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AÑADIDO PARA EL NAVBAR INFERIOR
+    flexGrow: 1,
   },
   profileHeader: { // AÑADIDO AQUÍ
     backgroundColor: 'rgba(255, 255, 255, 0.9)',

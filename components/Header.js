@@ -93,8 +93,11 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
             }}>
               <Text style={styles.menuText}>Inicio</Text>
             </Pressable>
-            <Pressable style={styles.menuItem} onPress={() => {}}>
-              <Text style={styles.menuText}>Rutinas</Text>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('rutinasGuardadas'); // <--- CAMBIAR AQUÍ
+              toggleMenu();                   // <--- AÑADIR ESTO
+            }}>
+              <Text style={styles.menuText}>Mis Rutinas</Text>{/* <--- CAMBIAR TEXTO AQUÍ */}
             </Pressable>
             <Pressable style={styles.menuItem} onPress={() => {
               onNavigate('rutina');

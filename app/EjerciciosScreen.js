@@ -362,16 +362,16 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  container: {
+  container: { // Estilo para ScrollView
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
+    padding: 20,
+    paddingTop: Platform.OS === 'ios' ? 120 : 100, // Ajuste para el Header
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AÑADIDO PARA EL NAVBAR INFERIOR
     flexGrow: 1,
   },
-  titleCard: {
+  title: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 10,
     padding: 15,

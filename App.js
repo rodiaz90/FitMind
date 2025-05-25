@@ -22,6 +22,7 @@ import EjerciciosScreen from "./app/EjerciciosScreen"; // <--- AÑADIR ESTA LÍN
 import LegalScreen from "./app/LegalScreen"; // <--- AÑADIR ESTA LÍNEA
 import ContactScreen from "./app/ContactScreen"; // <--- AÑADIR ESTA LÍNEA
 import ChatIAScreen from "./app/ChatIAScreen"; // <--- AÑADIR ESTA LÍNEA
+import RutinasGuardadasScreen from "./app/RutinasGuardadasScreen"; // Importar la nueva pantalla
 
 // Evita que el splash screen se oculte automáticamente
 SplashScreen.preventAutoHideAsync();
@@ -167,6 +168,16 @@ export default function App() {
 
             {currentScreen === "chat" && ( // <--- AÑADIR ESTE BLOQUE
               <ChatIAScreen onNavigate={(screen) => {
+                if (screen === 'login') {
+                  handleLogout();
+                } else {
+                  setCurrentScreen(screen);
+                }
+              }} />
+            )}
+
+            {currentScreen === "rutinasGuardadas" && ( // <--- AÑADIR ESTE BLOQUE
+              <RutinasGuardadasScreen onNavigate={(screen) => {
                 if (screen === 'login') {
                   handleLogout();
                 } else {
