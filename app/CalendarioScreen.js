@@ -355,15 +355,13 @@ export default function CalendarioScreen({ onNavigate }) {
               />
             </View>
           </ScrollView>
-
-          {/* Contenedor Dinámico para Notas */}
-          <View style={styles.bottomNoteContainer}> {/* Se aplicará marginTop desde styles */}
+          <View style={styles.notesDisplayCard}> 
             <Text style={styles.bottomNoteDate}>Notas para: {selectedDate}</Text>
             {isLoading && <ActivityIndicator size="small" color="#800020" style={{ marginVertical: 10 }} />}
             {!isLoading && user && (
               currentNote ? (
                 <View style={styles.noteSummaryContainer}>
-                  <Text style={styles.noteSummaryText} numberOfLines={2}>
+                  <Text style={styles.noteSummaryText} numberOfLines={3}> {/* Aumentado numberOfLines por si acaso */}
                     {currentNote}
                   </Text>
                   <View style={styles.noteActions}>
@@ -387,7 +385,6 @@ export default function CalendarioScreen({ onNavigate }) {
                 </View>
               )
             )}
-            {!user && <Text style={styles.noNoteText}>Inicia sesión para ver tus notas.</Text>}
           </View>
         </View>
         
@@ -507,74 +504,74 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   calendar: {
-    borderRadius: 10,
-    // elevation: 2, // Sombra ligera para el calendario
-    // shadowColor: '#000',
-    // shadowOffset: { width: 0, height: 1 },
-    // shadowOpacity: 0.2,
-    // shadowRadius: 2,
+    borderRadius: 8,
+    // marginBottom: 20, // No es necesario si el contenedor padre (contentCard) ya tiene marginBottom
   },
-  bottomNoteContainer: {
+  // Estilo anterior del contenedor de notas, ahora modificado y renombrado
+  notesDisplayCard: { // Anteriormente bottomNoteContainer
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    padding: 15,
-    borderTopWidth: 1,
-    borderTopColor: '#eee',
-    marginTop: 10, // Margen entre el final del ScrollView/calendario y este contenedor
-    // Eliminar position: 'absolute' y bottom si estuvieran aquí
+    borderRadius: 10,
+    padding: 20,
+    // marginTop: 20, // El marginBottom de contentCard se encargará del espacio
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    // Ya no necesita position: 'absolute', bottom, left, right, borderTopWidth
   },
   bottomNoteDate: {
     fontSize: 16,
     fontWeight: 'bold',
     color: '#800020',
-    marginBottom: 8,
+    marginBottom: 10,
+    textAlign: 'center',
   },
   noteSummaryContainer: {
-    // Estilos para el contenedor de la nota resumida
+    alignItems: 'center', // Centrar contenido si hay una nota
   },
   noteSummaryText: {
     fontSize: 14,
     color: '#333',
-    marginBottom: 10,
-    lineHeight: 20,
+    marginBottom: 15,
+    textAlign: 'center',
+    minHeight: 40, // Para darle un poco de espacio incluso si la nota es corta
   },
   noteActions: {
     flexDirection: 'row',
-    justifyContent: 'flex-start', // Alinea los botones a la izquierda
-    gap: 10, // Espacio entre botones
+    justifyContent: 'space-around', // Distribuir botones si hay nota
+    width: '100%',
+  },
+  noNoteContainer: {
+    alignItems: 'center', // Centrar contenido si no hay nota
+    paddingVertical: 10, // Espacio extra si no hay nota
+  },
+  noNoteText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 15,
+    textAlign: 'center',
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(128, 0, 32, 0.1)', // Fondo granate muy claro
+    backgroundColor: 'rgba(128, 0, 32, 0.1)',
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 15,
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(128, 0, 32, 0.3)',
   },
   actionButtonText: {
     marginLeft: 8,
     color: '#800020',
     fontWeight: '600',
-    fontSize: 14,
   },
-  deleteButton: { // Para el botón de eliminar en el resumen inferior
-    backgroundColor: '#DC3545', // Un rojo más estándar para eliminar
-    borderColor: '#DC3545',
+  deleteButton: {
+    backgroundColor: '#dc3545', // Un rojo para el botón de eliminar
   },
   deleteButtonText: {
     color: '#FFFFFF',
   },
-  noNoteContainer: {
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  noNoteText: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 10,
-  },
-  // Estilos del Modal
+  // Modal styles (sin cambios, solo para referencia de contexto)
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',

@@ -335,6 +335,7 @@ const Login = ({ onLogin, onRegister }) => {
           </Text>
         </TouchableOpacity>
       </ScrollView>
+      <View style={styles.systemControlsOverlay} />
     </ImageBackground>
   );
 };
@@ -408,6 +409,15 @@ const styles = StyleSheet.create({
     color: "white",
     fontSize: 16,
     textDecorationLine: "underline",
+  },
+  systemControlsOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 50, // Altura aproximada de la barra de navegación del sistema. Ajusta si es necesario.
+    backgroundColor: 'rgba(0, 0, 0, 1)', // Aumentada la opacidad (0.3 a 0.5)
+    zIndex: 1, // Añadido zIndex para asegurar que esté por encima del fondo pero no interfiera con modales, etc.
   },
 });
 
