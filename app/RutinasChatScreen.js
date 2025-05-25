@@ -11,9 +11,11 @@ export default function RutinaChatScreen({ onNavigate }) {
   const [loading, setLoading] = useState(false); // Cambiado a false
   const [selectedMuscleGroup, setSelectedMuscleGroup] = useState(""); // Nuevo estado
   const [routineGenerated, setRoutineGenerated] = useState(false); // Nuevo estado
+  const [user, setUser] = useState(null); // <--- AÑADIR ESTADO PARA EL USUARIO
+  const [isSavingRoutine, setIsSavingRoutine] = useState(false); // <--- AÑADIR ESTADO PARA GUARDAR
 
   const muscleGroupOptions = [
-    { label: "Seleccione un grupo muscular", value: "" },
+    { label: "¿Qué entrenamos hoy?", value: "" },
     { label: "Tren Superior", value: "Tren Superior" },
     { label: "Tren Inferior", value: "Tren Inferior" },
     { label: "Pecho", value: "Pecho" },
@@ -26,6 +28,20 @@ export default function RutinaChatScreen({ onNavigate }) {
   // useEffect ya no genera la rutina automáticamente
   useEffect(() => {
     // Puedes dejar esto vacío o usarlo para otra lógica inicial si es necesario
+    const fetchCurrentUser = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        console.error('Error fetching user for RutinasChatScreen:', error.message);
+        setUser(null);
+        // Considerar mostrar un Alert si es crítico para la funcionalidad principal
+        // Alert.alert("Error", "No se pudo obtener la sesión del usuario.");
+      } else if (data?.user) {
+        setUser(data.user);
+      } else {
+        setUser(null);
+      }
+    };
+    fetchCurrentUser();
   }, []);
 
   const handleGenerateRoutine = async () => {
@@ -39,8 +55,13 @@ export default function RutinaChatScreen({ onNavigate }) {
     setChat([]); // Limpiar chat anterior
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('No se encontró usuario autenticado.');
+      // const { data: { user } } = await supabase.auth.getUser(); // Ya tenemos el usuario en el estado
+      if (!user) { // Usar el usuario del estado
+        Alert.alert("Autenticación Requerida", "Debes estar autenticado para generar una rutina.");
+        setLoading(false);
+        setRoutineGenerated(false); // Restablecer si no hay usuario
+        return;
+      }
 
       const profileResponse = await supabase
         .from('profiles')
@@ -120,29 +141,73 @@ Formato y Estilo de Respuesta:
     }
   };
 
+  const handleSaveRoutine = async () => {
+    if (!user) {
+      Alert.alert("Autenticación Requerida", "Debes estar autenticado para guardar la rutina.");
+      return;
+    }
+    if (chat.length === 0 || chat[0].role !== 'assistant' || !chat[0].content) {
+      Alert.alert("Error", "No hay rutina generada para guardar.");
+      return;
+    }
+    if (!selectedMuscleGroup) {
+        Alert.alert("Error", "No se ha especificado un grupo muscular para esta rutina.");
+        return;
+    }
+
+    const routineContent = chat[0].content;
+
+    setIsSavingRoutine(true);
+    try {
+      const { data, error } = await supabase
+        .from('routines')
+        .insert([{ 
+          user_id: user.id, 
+          routine_content: routineContent,
+          muscle_group: selectedMuscleGroup
+        }]);
+
+      if (error) {
+        console.error('Error de Supabase al guardar la rutina:', error);
+        throw error;
+      }
+      Alert.alert("Éxito", "Rutina guardada correctamente.");
+    } catch (error) {
+      console.error('Error guardando la rutina:', error);
+      Alert.alert("Error", `No se pudo guardar la rutina: ${error.message}`);
+    } finally {
+      setIsSavingRoutine(false);
+    }
+  };
+
   return (
     <View style={styles.mainContainer}>
-      <ImageBackground 
+      <ImageBackground
         source={require('../assets/backgroundDashboard.jpg')}
         style={styles.background}
       >
         <Header isLoggedIn={true} onNavigate={onNavigate} />
-        <ScrollView 
+        <ScrollView
           style={styles.container}
-          contentContainerStyle={styles.scrollContent} // <--- MODIFICAR ESTA LÍNEA
+          contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.controlsContainer}>
-            <Text style={styles.pickerLabel}>Selecciona un Grupo Muscular:</Text>
-            <Picker
-              selectedValue={selectedMuscleGroup}
-              style={styles.picker}
-              onValueChange={(itemValue) => setSelectedMuscleGroup(itemValue)}
-              itemStyle={styles.pickerItem} // Para iOS
-            >
-              {muscleGroupOptions.map((option) => (
-                <Picker.Item key={option.value} label={option.label} value={option.value} />
-              ))}
-            </Picker>
+            <Text style={styles.title}>Generador de Rutinas</Text>
+            <Text style={styles.instructions}>
+              Selecciona un grupo muscular y presiona "Generar Rutina" para obtener un plan de entrenamiento personalizado.
+            </Text>
+            <View style={styles.pickerContainer}>
+              <Picker
+                selectedValue={selectedMuscleGroup}
+                style={styles.picker}
+                onValueChange={(itemValue) => setSelectedMuscleGroup(itemValue)}
+                itemStyle={styles.pickerItem} // Para iOS
+              >
+                {muscleGroupOptions.map((option) => (
+                  <Picker.Item key={option.value} label={option.label} value={option.value} />
+                ))}
+              </Picker>
+            </View>
             <TouchableOpacity style={styles.generateButton} onPress={handleGenerateRoutine}>
               <Text style={styles.generateButtonText}>Generar Rutina</Text>
             </TouchableOpacity>
@@ -152,19 +217,27 @@ Formato y Estilo de Respuesta:
             <ActivityIndicator size="large" style={styles.loader} color="#800020" />
           )}
           {routineGenerated && !loading && chat.length > 0 && (
-            chat.map((msg, index) => (
-              <View key={index} style={styles.messageContainer}>
-                <Text style={styles.message}>
-                  {msg.content}
+            <>
+              {chat.map((msg, index) => (
+                <View key={index} style={styles.messageContainer}>
+                  <Text style={styles.message}>
+                    {msg.content}
+                  </Text>
+                </View>
+              ))}
+              <TouchableOpacity 
+                style={[styles.saveButton, isSavingRoutine && styles.saveButtonDisabled]} 
+                onPress={handleSaveRoutine}
+                disabled={isSavingRoutine || loading} // Deshabilitar también si se está generando
+              >
+                <Text style={styles.saveButtonText}>
+                  {isSavingRoutine ? 'Guardando...' : 'Guardar Rutina'}
                 </Text>
-              </View>
-            ))
+              </TouchableOpacity>
+            </>
           )}
           {!routineGenerated && !loading && (
             <View style={styles.placeholderContainer}>
-              <Text style={styles.placeholderText}>
-                Selecciona un grupo muscular y presiona "Generar Rutina" para comenzar.
-              </Text>
             </View>
           )}
         </ScrollView>
@@ -189,31 +262,46 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 20,
     paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
+    paddingBottom: Platform.OS === 'ios' ? 130 : 120, 
     flexGrow: 1,
   },
   controlsContainer: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 10,
-    padding: 15,
+    padding: 20, // Aumentado el padding general
+    marginBottom: 20,
+    alignItems: 'center', // Centrar contenido
+  },
+  title: { // Estilo copiado de DietasChatScreen
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 10,
+  },
+  instructions: { // Estilo copiado de DietasChatScreen
+    fontSize: 16,
+    color: '#555',
+    textAlign: 'center',
     marginBottom: 20,
   },
-  pickerLabel: {
-    fontSize: 16,
-    color: '#333',
-    marginBottom: 8,
+  pickerContainer: { // Nuevo contenedor para el Picker para mejor control de estilo
+    width: '100%',
+    marginBottom: 20,
+    backgroundColor: Platform.OS === 'android' ? '#f0f0f0' : 'transparent', // Fondo para Android
+    borderRadius: Platform.OS === 'android' ? 5 : 0, // Bordes redondeados para Android
+    borderWidth: Platform.OS === 'ios' ? 1 : 0, // Borde sutil para iOS si es necesario
+    borderColor: Platform.OS === 'ios' ? '#ddd' : 'transparent', // Color del borde para iOS
   },
   picker: {
-    height: 50,
+    height: 60, // Aumentado de 50 para dar más espacio vertical
     width: '100%',
-    marginBottom: 15,
-    backgroundColor: Platform.OS === 'android' ? '#f0f0f0' : undefined, // Estilo específico para Android
-    borderRadius: Platform.OS === 'android' ? 5 : undefined,
-    color: '#000', // Color del texto del picker
+    color: '#333', // Color de texto más oscuro para mejor legibilidad
+    justifyContent: 'center', // Intenta centrar el contenido verticalmente
   },
-  pickerItem: { // Estilo para los items en iOS
-    height: 120, // Ajusta según sea necesario para iOS
+  pickerItem: { 
+    height: 120, 
     color: '#000',
+    backgroundColor: Platform.OS === 'ios' ? 'white' : undefined, // Fondo blanco para items en iOS
   },
   generateButton: {
     backgroundColor: '#800020', // Color granate
@@ -255,7 +343,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR TAMBIÉN AQUÍ
+    paddingBottom: Platform.OS === 'ios' ? 130 : 120, // <--- AJUSTAR PADDING INFERIOR TAMBIÉN AQUÍ
     minHeight: 200, // Asegura que el placeholder tenga algo de espacio
   },
   placeholderText: {
@@ -263,5 +351,37 @@ const styles = StyleSheet.create({
     color: '#555',
     textAlign: 'center',
     lineHeight: 24,
+  }, 
+  saveButton: {
+    backgroundColor: '#800020', // Mismo color que generateButton
+    paddingVertical: 12,      // Mismo padding que generateButton
+    paddingHorizontal: 20,    // Mismo padding que generateButton
+    borderRadius: 25,         // Mismo borderRadius que generateButton
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10, 
+    marginBottom: 20, 
+    elevation: 3,             // Misma elevación que generateButton
+    shadowColor: '#000',      // Misma sombra que generateButton
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
+  saveButtonDisabled: { 
+    backgroundColor: '#a05264', // Un tono más claro/desaturado de granate para el estado deshabilitado
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 10,
+    marginBottom: 20,
+    elevation: 1, 
+    shadowOpacity: 0.1,
+  },
+  saveButtonText: { 
+    color: 'white',          // Mismo color de texto que generateButtonText
+    fontSize: 16,            // Mismo tamaño de fuente que generateButtonText
+    fontWeight: 'bold',      // Mismo peso de fuente que generateButtonText
   }
 });
