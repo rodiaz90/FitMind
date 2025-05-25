@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     flex: 1, // Ocupa todo el espacio vertical disponible en sideMenu
     justifyContent: 'space-between', // Empuja el Footer hacia abajo
     paddingHorizontal: 20, // Padding horizontal para el contenido del menú
-    paddingBottom: 20, // Padding inferior para el contenido del menú
+    paddingBottom: 40, // Aumentado de 20 a 40 para subir el Footer
   },
   menuItemsContainer: { // Nuevo estilo para el contenedor de los items del menú
     // Este contenedor puede permitir el scroll si hay muchos items

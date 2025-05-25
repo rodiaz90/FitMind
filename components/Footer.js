@@ -23,12 +23,13 @@ const Footer = ({ onNavigate }) => {
 const styles = StyleSheet.create({
   footer: {
     backgroundColor: 'rgba(128, 0, 32, 0.95)', // Updated background color
-    padding: 20,
+    paddingVertical: 20, // Modificado de padding: 20
+    paddingHorizontal: 0, // Modificado para alineación
     width: '100%',
   },
   footerContent: {
     flexDirection: 'row',
-    justifyContent: 'flex-end', // Cambiado para alinear los enlaces a la derecha
+    justifyContent: 'flex-start', // Cambiado de 'flex-end' a 'flex-start'
     alignItems: 'center',
     // marginBottom: 10, // Puedes ajustar o eliminar esto según el diseño final
   },
@@ -39,7 +40,7 @@ const styles = StyleSheet.create({
   // },
   footerLinks: {
     flexDirection: 'row',
-    gap: 20,
+    gap: 20, // Mantenemos el gap entre los enlaces
   },
   link: {
     color: 'white',
