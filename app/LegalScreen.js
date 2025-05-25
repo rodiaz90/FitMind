@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, ImageBackground, Platform } from 'react-native';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+// import Footer from '../components/Footer';
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 export default function LegalScreen({ onNavigate }) {
   return (
@@ -49,7 +50,8 @@ export default function LegalScreen({ onNavigate }) {
             </Text>
           </View>
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> 
+
+        <BottomNavBar onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -70,7 +72,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 20,
     paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: 40,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
     flexGrow: 1,
   },
   contentCard: {

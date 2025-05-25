@@ -3,7 +3,7 @@ import { View, Text, ScrollView, ActivityIndicator, StyleSheet, ImageBackground,
 import { sendMessageToChatGPT } from '../chatGptService';
 import { supabase } from '../lib/supabase';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 export default function DietasChatScreen({ onNavigate }) {
   const [chat, setChat] = useState([]);
@@ -91,7 +91,7 @@ Formato y Estilo de Respuesta:
         <Header isLoggedIn={true} onNavigate={onNavigate} />
         <ScrollView 
           style={styles.container}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={styles.scrollContent} // <--- MODIFICAR ESTA LÍNEA
         >
           <View style={styles.controlsContainer}>
             <Text style={styles.title}>Generador de Dietas</Text>
@@ -123,7 +123,7 @@ Formato y Estilo de Respuesta:
             </View>
           )}
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> 
+        <BottomNavBar onNavigate={onNavigate} /> 
           </ImageBackground>
         </View>
       );
@@ -138,13 +138,13 @@ Formato y Estilo de Respuesta:
         width: '100%',
         height: '100%',
       },
-      container: { // Estilo para ScrollView
-        flex: 1, // Asegura que ScrollView tome el espacio disponible
+      container: { 
+        flex: 1, 
       },
       scrollContent: {
         padding: 20,
         paddingTop: Platform.OS === 'ios' ? 140 : 120,
-        paddingBottom: 40,
+        paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
         flexGrow: 1,
       },
       controlsContainer: {
@@ -205,8 +205,7 @@ Formato y Estilo de Respuesta:
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: 20,
-        minHeight: 200, // Para asegurar que sea visible
+        paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR TAMBIÉN AQUÍ
       },
       placeholderText: {
         fontSize: 16,

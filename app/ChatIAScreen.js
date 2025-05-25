@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, Button, FlatList, StyleSheet, ActivityIndicator, Platform, TouchableOpacity, KeyboardAvoidingView } from 'react-native'; // <--- AÑADIDO KeyboardAvoidingView AQUÍ
 import { sendMessageToChatGPT } from '../chatGptService';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 const ChatIAScreen = ({ onNavigate }) => {
   const [messages, setMessages] = useState([]);
@@ -41,14 +41,28 @@ const ChatIAScreen = ({ onNavigate }) => {
     </View>
   );
 
+  // Altura del Header (basado en headerPlaceholder)
+  const headerHeight = Platform.OS === 'ios' ? 110 : 90;
+
+  // Altura efectiva del BottomNavBar
+  // Estos valores deben coincidir con los estilos reales en BottomNavBar.js
+  const navBarContentHeight = Platform.OS === 'ios' ? 65 : 60; // Altura del contenido del navbar
+  const navBarWrapperPaddingBottom = Platform.OS === 'ios' ? 60 : 50; // Padding inferior del wrapper del navbar (área oscura)
+  const effectiveBottomNavBarHeight = navBarContentHeight + navBarWrapperPaddingBottom;
+
+  // Ajuste del keyboardVerticalOffset para Android
+  // Para iOS, sigue siendo headerHeight.
+  // Para Android, restamos effectiveBottomNavBarHeight y un ajuste adicional mayor para compensar el paddingBottom del KeyboardAvoidingView.
+  const androidKeyboardOffset = headerHeight - effectiveBottomNavBarHeight - 90; // <--- AJUSTE ADICIONAL INCREMENTADO AQUÍ
+
   return (
     <View style={styles.mainContainer}>
       <View style={styles.headerPlaceholder} /> 
       <Header isLoggedIn={true} onNavigate={onNavigate} />
       <KeyboardAvoidingView
-        style={{ flex: 1 }} // Asegura que KeyboardAvoidingView ocupe el espacio disponible
-        behavior="padding" 
-        keyboardVerticalOffset={0} // MODIFICADO AQUÍ
+        style={{ flex: 1, paddingBottom: effectiveBottomNavBarHeight }} 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? headerHeight : androidKeyboardOffset} 
         enabled 
       >
         <FlatList
@@ -56,7 +70,7 @@ const ChatIAScreen = ({ onNavigate }) => {
           renderItem={renderMessage}
           keyExtractor={(item, index) => index.toString()}
           contentContainerStyle={styles.messagesList}
-          style={styles.chatList} // chatList ya tiene flex: 1
+          style={styles.chatList} 
         />
         {loading && <ActivityIndicator size="small" color="#800020" style={styles.loadingIndicator} />}
         <View style={styles.inputContainer}>
@@ -77,7 +91,7 @@ const ChatIAScreen = ({ onNavigate }) => {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-      <Footer onNavigate={onNavigate} />
+      <BottomNavBar onNavigate={onNavigate} /> 
     </View>
   );
 };
@@ -85,7 +99,7 @@ const ChatIAScreen = ({ onNavigate }) => {
 const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
-    backgroundColor: '#f0f0f0', // Fondo claro para el chat
+    backgroundColor: '#f0f0f0', 
   },
   headerPlaceholder: {
     height: Platform.OS === 'ios' ? 110 : 90, // Ajustar según la altura del Header
@@ -97,7 +111,7 @@ const styles = StyleSheet.create({
   },
   messagesList: {
     paddingTop: 10,
-    paddingBottom: 20,
+    paddingBottom: Platform.OS === 'ios' ? 80 : 70, // <--- ESTE VALOR SE MANTIENE, es para el contenido de la lista respecto al inputContainer
   },
   messageContainer: {
     maxWidth: '80%',
@@ -135,6 +149,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: '#ddd',
     alignItems: 'center',
+    // No añadir paddingBottom aquí si el BottomNavBar está fuera del KeyboardAvoidingView
   },
   input: {
     flex: 1,

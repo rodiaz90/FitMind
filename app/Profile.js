@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ImageBackground, Platform, Alert } from 'react-native';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+// import Footer from '../components/Footer'; // <--- ELIMINAR IMPORTACIÓN
 import { MaterialIcons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 const Profile = ({ onNavigate }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -257,7 +258,7 @@ const Profile = ({ onNavigate }) => {
         <Header isLoggedIn={true} onNavigate={onNavigate} />
         <ScrollView 
           style={styles.container} 
-          contentContainerStyle={styles.scrollContent} // MODIFICADO AQUÍ
+          contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.profileHeader}>
             <View style={styles.headerContainer}>
@@ -290,7 +291,7 @@ const Profile = ({ onNavigate }) => {
           </View>
         
         </ScrollView>
-        <Footer onNavigate={onNavigate} />
+        <BottomNavBar onNavigate={onNavigate} />
       </ImageBackground>
     </View>
   );
@@ -309,9 +310,9 @@ const styles = StyleSheet.create({
     flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
   scrollContent: {
-    padding: 16,
+    padding: 20,
     paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: 40,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
     // flexGrow: 1, // Puedes añadir esto si el contenido es más pequeño que la pantalla y quieres que se expanda
   },
   profileHeader: { // AÑADIDO AQUÍ

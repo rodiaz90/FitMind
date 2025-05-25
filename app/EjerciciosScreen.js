@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet, ImageBackground, Platform, TouchableOpacity, TextInput, Alert, ActivityIndicator } from 'react-native';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase'; // Import Supabase
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 const ejerciciosData = [
   // Pecho
@@ -347,7 +347,7 @@ export default function EjerciciosScreen({ onNavigate }) {
             <Text style={styles.noEjerciciosText}>No hay ejercicios para mostrar en este grupo.</Text>
           )}
         </ScrollView>
-        <Footer onNavigate={onNavigate} />
+        <BottomNavBar onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -366,9 +366,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    padding: 20,
+    padding: 16,
     paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: 80, // Espacio para el footer y botón de guardar
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
     flexGrow: 1,
   },
   titleCard: {

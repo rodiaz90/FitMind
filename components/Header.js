@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { View, Pressable, Image, Text, StyleSheet, Animated, Dimensions, Platform, StatusBar, Alert } from 'react-native';
+import { View, Pressable, Image, Text, StyleSheet, Animated, Dimensions, Platform, StatusBar, Alert, ScrollView } from 'react-native'; // Añadido ScrollView
 import { MaterialIcons } from '@expo/vector-icons';
+import Footer from './Footer'; // <--- AÑADIR IMPORTACIÓN DEL FOOTER
 
 export const Header = ({ isLoggedIn, onNavigate, userData }) => {
   const [menuVisible, setMenuVisible] = useState(false);
@@ -83,55 +84,64 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
           },
         ]}
       >
-        <Pressable style={styles.menuItem} onPress={() => {
-          onNavigate('dashboard');
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Inicio</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {}}>
-          <Text style={styles.menuText}>Rutinas</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {
-          onNavigate('rutina');
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Crear Rutina</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {
-          onNavigate('dieta'); // Nueva navegación
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Crear Dieta</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => { 
-          onNavigate('calendario'); 
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Calendario</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {
-          onNavigate('ejercicios'); // <--- CAMBIAR AQUÍ
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Ejercicios</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {}}>
-          <Text style={styles.menuText}>Progreso</Text>
-        </Pressable>
-        <Pressable style={styles.menuItem} onPress={() => {
-          onNavigate('profile');
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Perfil</Text>
-        </Pressable>
-        {/* Nuevo elemento del menú para el chat */}
-        <Pressable style={styles.menuItem} onPress={() => {
-          onNavigate('chat'); // Navega a la nueva pantalla 'chat'
-          toggleMenu();
-        }}>
-          <Text style={styles.menuText}>Chat IA</Text>
-        </Pressable>
+        {/* Envolver los items del menú y el Footer para posicionar el Footer abajo */}
+        <View style={styles.sideMenuContent}> 
+          <ScrollView style={styles.menuItemsContainer}>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('dashboard');
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Inicio</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {}}>
+              <Text style={styles.menuText}>Rutinas</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('rutina');
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Crear Rutina</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('dieta'); 
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Crear Dieta</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => { 
+              onNavigate('calendario'); 
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Calendario</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('ejercicios'); 
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Ejercicios</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {}}>
+              <Text style={styles.menuText}>Progreso</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('profile');
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Perfil</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('chat'); 
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Chat IA</Text>
+            </Pressable>
+          </ScrollView>
+          
+          <Footer onNavigate={(screen) => {
+            onNavigate(screen);
+            toggleMenu(); // Cerrar el menú después de navegar desde el footer
+          }} />
+        </View>
       </Animated.View>
     </View>
   );
@@ -184,8 +194,9 @@ const styles = StyleSheet.create({
     top: 0,
     width: 250,
     backgroundColor: 'rgba(128, 0, 32, 0.95)',
-    padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 120 : 100,
+    paddingTop: Platform.OS === 'ios' ? 120 : 100, // Padding superior para el header
+    // Quitar padding general para que el sideMenuContent lo maneje
+    // padding: 20, // Eliminado o ajustado si es necesario
     height: Dimensions.get('window').height,
     zIndex: 9999,
     elevation: 9999,
@@ -196,6 +207,16 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
+  },
+  sideMenuContent: { // Nuevo estilo
+    flex: 1, // Ocupa todo el espacio vertical disponible en sideMenu
+    justifyContent: 'space-between', // Empuja el Footer hacia abajo
+    paddingHorizontal: 20, // Padding horizontal para el contenido del menú
+    paddingBottom: 20, // Padding inferior para el contenido del menú
+  },
+  menuItemsContainer: { // Nuevo estilo para el contenedor de los items del menú
+    // Este contenedor puede permitir el scroll si hay muchos items
+    // No necesita flex: 1 aquí porque sideMenuContent ya lo gestiona
   },
   menuItem: {
     paddingVertical: 15,
@@ -231,4 +252,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default Header;
+export default Header; // Asegúrate que la exportación sea la correcta (Header o { Header })

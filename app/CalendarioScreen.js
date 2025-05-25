@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, StyleSheet, ImageBackground, Platform, Modal, TextInput, Button, TouchableOpacity, Alert, ActivityIndicator } from 'react-native'; // Added ActivityIndicator
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+// import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase'; // Asegúrate que la ruta a tu cliente Supabase sea correcta
 import { MaterialIcons } from '@expo/vector-icons'; // Importar iconos
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 // Configuración regional para español (opcional)
 LocaleConfig.locales['es'] = {
@@ -29,6 +30,14 @@ export default function CalendarioScreen({ onNavigate }) {
   const [isSavingNote, setIsSavingNote] = useState(false); // <--- AÑADIDO AQUÍ
   const [isDeletingNote, setIsDeletingNote] = useState(false); // <--- AÑADIDO AQUÍ
   const [user, setUser] = useState(null);
+
+  // Definir alturas para layout
+  const headerHeight = Platform.OS === 'ios' ? 110 : 90;
+  const navBarHeight = Platform.OS === 'ios' ? 65 : 60;
+  // Usar los mismos valores de padding que en BottomNavBar.js para consistencia
+  // Si BottomNavBar.js usa navBarWrapper.paddingBottom: Platform.OS === 'ios' ? 60 : 40
+  const navBarWrapperPadding = Platform.OS === 'ios' ? 60 : 40; 
+  const totalBottomNavBarHeight = navBarHeight + navBarWrapperPadding;
 
   useEffect(() => {
     const fetchUserAndInitialData = async () => {
@@ -281,99 +290,108 @@ export default function CalendarioScreen({ onNavigate }) {
     <View style={styles.mainContainer}>
       <ImageBackground 
         source={require('../assets/backgroundDashboard.jpg')} 
-        style={styles.background}
+        style={styles.background} // styles.background no necesitará paddingTop/Bottom directo
       >
         <Header isLoggedIn={true} onNavigate={onNavigate} />
-        <ScrollView 
-          style={styles.container}
-          contentContainerStyle={styles.scrollContent}
-        >
-          <View style={styles.contentCard}>
-            <Text style={styles.title}>Calendario Interactivo</Text>
-            <Calendar
-              current={selectedDate} // Usar selectedDate para que el calendario se actualice
-              markedDates={markedDates}
-              onDayPress={handleDayPress} // Esta es la línea correcta y la única que debe quedar para onDayPress
-              monthFormat={'MMMM yyyy'}
-              onMonthChange={(month) => {
-                console.log('month changed', month);
-              }}
-              hideExtraDays={true}
-              firstDay={1} // Lunes como primer día de la semana
-              onPressArrowLeft={subtractMonth => subtractMonth()}
-              onPressArrowRight={addMonth => addMonth()}
-              disableArrowLeft={false}
-              disableArrowRight={false}
-              enableSwipeMonths={true}
-              theme={{
-                backgroundColor: '#ffffff',
-                calendarBackground: 'rgba(255, 255, 255, 0.95)', // Fondo del calendario
-                textSectionTitleColor: '#b6c1cd',
-                textSectionTitleDisabledColor: '#d9e1e8',
-                selectedDayBackgroundColor: '#800020', // Color granate para el día seleccionado
-                selectedDayTextColor: '#ffffff',
-                todayTextColor: '#800020', // Color granate para el día de hoy
-                dayTextColor: '#2d4150',
-                textDisabledColor: '#d9e1e8',
-                dotColor: '#800020', // Color de los puntos de eventos
-                selectedDotColor: '#ffffff',
-                arrowColor: '#800020', // Color de las flechas
-                disabledArrowColor: '#d9e1e8',
-                monthTextColor: '#800020', // Color del texto del mes
-                indicatorColor: 'blue',
-                textDayFontFamily: 'monospace',
-                textMonthFontFamily: 'monospace',
-                textDayHeaderFontFamily: 'monospace',
-                textDayFontWeight: '300',
-                textMonthFontWeight: 'bold',
-                textDayHeaderFontWeight: '300',
-                textDayFontSize: 16,
-                textMonthFontSize: 18,
-                textDayHeaderFontSize: 14,
-                agendaDayTextColor: '#800020',
-                agendaDayNumColor: '#800020',
-                agendaTodayColor: '#800020',
-                agendaKnobColor: '#800020'
-              }}
-              style={styles.calendar}
-            />
-          </View>
-        </ScrollView>
 
-        {/* Contenedor Dinámico para Notas */}
-        <View style={styles.bottomNoteContainer}>
-          <Text style={styles.bottomNoteDate}>Notas para: {selectedDate}</Text>
-          {isLoading && <ActivityIndicator size="small" color="#800020" style={{ marginVertical: 10 }} />}
-          {!isLoading && user && (
-            currentNote ? (
-              <View style={styles.noteSummaryContainer}>
-                <Text style={styles.noteSummaryText} numberOfLines={2}>
-                  {currentNote}
-                </Text>
-                <View style={styles.noteActions}>
-                  <TouchableOpacity style={styles.actionButton} onPress={openModalForEdit}>
-                    <MaterialIcons name="edit" size={24} color="#800020" />
-                    <Text style={styles.actionButtonText}>Ver/Editar</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={[styles.actionButton, styles.deleteButton]} onPress={confirmDeleteNote}>
-                    <MaterialIcons name="delete" size={24} color="#FFFFFF" />
-                    <Text style={[styles.actionButtonText, styles.deleteButtonText]}>Eliminar</Text>
+        {/* Main content wrapper */}
+        <View style={{ 
+          flex: 1, 
+          paddingTop: headerHeight, 
+          paddingBottom: totalBottomNavBarHeight 
+        }}>
+          <ScrollView 
+            style={styles.container} // styles.container debe ser flex: 1
+            contentContainerStyle={styles.scrollContent} // Ajustar paddings aquí
+          >
+            <View style={styles.contentCard}>
+              <Text style={styles.title}>Calendario Interactivo</Text>
+              <Calendar
+                current={selectedDate} // Usar selectedDate para que el calendario se actualice
+                markedDates={markedDates}
+                onDayPress={handleDayPress} // Esta es la línea correcta y la única que debe quedar para onDayPress
+                monthFormat={'MMMM yyyy'}
+                onMonthChange={(month) => {
+                  console.log('month changed', month);
+                }}
+                hideExtraDays={true}
+                firstDay={1} // Lunes como primer día de la semana
+                onPressArrowLeft={subtractMonth => subtractMonth()}
+                onPressArrowRight={addMonth => addMonth()}
+                disableArrowLeft={false}
+                disableArrowRight={false}
+                enableSwipeMonths={true}
+                theme={{
+                  backgroundColor: '#ffffff',
+                  calendarBackground: 'rgba(255, 255, 255, 0.95)', // Fondo del calendario
+                  textSectionTitleColor: '#b6c1cd',
+                  textSectionTitleDisabledColor: '#d9e1e8',
+                  selectedDayBackgroundColor: '#800020', // Color granate para el día seleccionado
+                  selectedDayTextColor: '#ffffff',
+                  todayTextColor: '#800020', // Color granate para el día de hoy
+                  dayTextColor: '#2d4150',
+                  textDisabledColor: '#d9e1e8',
+                  dotColor: '#800020', // Color de los puntos de eventos
+                  selectedDotColor: '#ffffff',
+                  arrowColor: '#800020', // Color de las flechas
+                  disabledArrowColor: '#d9e1e8',
+                  monthTextColor: '#800020', // Color del texto del mes
+                  indicatorColor: 'blue',
+                  textDayFontFamily: 'monospace',
+                  textMonthFontFamily: 'monospace',
+                  textDayHeaderFontFamily: 'monospace',
+                  textDayFontWeight: '300',
+                  textMonthFontWeight: 'bold',
+                  textDayHeaderFontWeight: '300',
+                  textDayFontSize: 16,
+                  textMonthFontSize: 18,
+                  textDayHeaderFontSize: 14,
+                  agendaDayTextColor: '#800020',
+                  agendaDayNumColor: '#800020',
+                  agendaTodayColor: '#800020',
+                  agendaKnobColor: '#800020'
+                }}
+                style={styles.calendar}
+              />
+            </View>
+          </ScrollView>
+
+          {/* Contenedor Dinámico para Notas */}
+          <View style={styles.bottomNoteContainer}> {/* Se aplicará marginTop desde styles */}
+            <Text style={styles.bottomNoteDate}>Notas para: {selectedDate}</Text>
+            {isLoading && <ActivityIndicator size="small" color="#800020" style={{ marginVertical: 10 }} />}
+            {!isLoading && user && (
+              currentNote ? (
+                <View style={styles.noteSummaryContainer}>
+                  <Text style={styles.noteSummaryText} numberOfLines={2}>
+                    {currentNote}
+                  </Text>
+                  <View style={styles.noteActions}>
+                    <TouchableOpacity style={styles.actionButton} onPress={openModalForEdit}>
+                      <MaterialIcons name="edit" size={24} color="#800020" />
+                      <Text style={styles.actionButtonText}>Ver/Editar</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={[styles.actionButton, styles.deleteButton]} onPress={confirmDeleteNote}>
+                      <MaterialIcons name="delete" size={24} color="#FFFFFF" />
+                      <Text style={[styles.actionButtonText, styles.deleteButtonText]}>Eliminar</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.noNoteContainer}>
+                  <Text style={styles.noNoteText}>No hay notas para este día.</Text>
+                  <TouchableOpacity style={styles.actionButton} onPress={openModalForCreate}>
+                    <MaterialIcons name="add-circle-outline" size={24} color="#800020" />
+                    <Text style={styles.actionButtonText}>Crear Nota</Text>
                   </TouchableOpacity>
                 </View>
-              </View>
-            ) : (
-              <View style={styles.noNoteContainer}>
-                <Text style={styles.noNoteText}>No hay notas para este día.</Text>
-                <TouchableOpacity style={styles.actionButton} onPress={openModalForCreate}>
-                  <MaterialIcons name="add-circle-outline" size={24} color="#800020" />
-                  <Text style={styles.actionButtonText}>Crear Nota</Text>
-                </TouchableOpacity>
-              </View>
-            )
-          )}
-          {!user && <Text style={styles.noNoteText}>Inicia sesión para ver tus notas.</Text>}
+              )
+            )}
+            {!user && <Text style={styles.noNoteText}>Inicia sesión para ver tus notas.</Text>}
+          </View>
         </View>
-        <Footer onNavigate={onNavigate} />
+        
+        <BottomNavBar onNavigate={onNavigate} /> 
       </ImageBackground>
 
       <Modal
@@ -456,25 +474,25 @@ const styles = StyleSheet.create({
   mainContainer: {
     flex: 1,
   },
-  background: {
+  background: { // Asegúrate que este estilo no tenga paddingTop o paddingBottom que interfieran
     flex: 1,
     width: '100%',
     height: '100%',
   },
-  container: {
-    flex: 1,
+  container: { // Estilo para ScrollView
+    flex: 1, // Importante para que el ScrollView expanda y empuje el bottomNoteContainer
   },
   scrollContent: {
-    padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: 80, // Aumentado para dar espacio al footer y bottomNoteContainer
-    flexGrow: 1,
+    paddingHorizontal: 20, // Padding horizontal general
+    paddingTop: 20,       // Padding superior para el contenido dentro del ScrollView
+    paddingBottom: 20,    // Padding inferior para el contenido dentro del ScrollView
+    flexGrow: 1,          // Para que el contenido del ScrollView se expanda si es corto
   },
   contentCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 10,
     padding: 20,
-    marginBottom: 20,
+    marginBottom: 20, // Mantenemos el margen inferior de la tarjeta del calendario
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -501,10 +519,8 @@ const styles = StyleSheet.create({
     padding: 15,
     borderTopWidth: 1,
     borderTopColor: '#eee',
-    // position: 'absolute', // Si quieres que esté fijo abajo
-    // bottom: 60, // Ajustar si tienes un footer fijo
-    // left: 0,
-    // right: 0,
+    marginTop: 10, // Margen entre el final del ScrollView/calendario y este contenedor
+    // Eliminar position: 'absolute' y bottom si estuvieran aquí
   },
   bottomNoteDate: {
     fontSize: 16,
@@ -567,16 +583,12 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#fff',
-    borderRadius: 10,
+    backgroundColor: 'white',
     padding: 20,
-    width: '100%',
-    maxWidth: 400,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
+    borderRadius: 10,
+    width: '90%',
+    maxHeight: '70%',
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR SI ES NECESARIO
   },
   modalTitle: {
     fontSize: 18,

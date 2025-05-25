@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+// import Footer from '../components/Footer';
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 export default function Dashboard({ onNavigate }) {
   const screenWidth = Dimensions.get('window').width;
@@ -90,7 +91,7 @@ export default function Dashboard({ onNavigate }) {
             )}
           </View>
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> 
+        <BottomNavBar onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     padding: 16,
     paddingTop: Platform.OS === 'ios' ? 140 : 120,
-    paddingBottom: 40,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
     flexGrow: 1, // Importante para que el contenido pueda crecer
   },
   gridContainer: {

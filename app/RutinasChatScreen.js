@@ -4,7 +4,7 @@ import { Picker } from '@react-native-picker/picker';
 import { sendMessageToChatGPT } from '../chatGptService';
 import { supabase } from '../lib/supabase';
 import Header from '../components/Header';
-import Footer from '../components/Footer';
+import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 
 export default function RutinaChatScreen({ onNavigate }) {
   const [chat, setChat] = useState([]);
@@ -129,7 +129,7 @@ Formato y Estilo de Respuesta:
         <Header isLoggedIn={true} onNavigate={onNavigate} />
         <ScrollView 
           style={styles.container}
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={styles.scrollContent} // <--- MODIFICAR ESTA LÍNEA
         >
           <View style={styles.controlsContainer}>
             <Text style={styles.pickerLabel}>Selecciona un Grupo Muscular:</Text>
@@ -155,7 +155,6 @@ Formato y Estilo de Respuesta:
             chat.map((msg, index) => (
               <View key={index} style={styles.messageContainer}>
                 <Text style={styles.message}>
-                  {/* Eliminado el prefijo "GPT:" de aquí */}
                   {msg.content}
                 </Text>
               </View>
@@ -169,7 +168,7 @@ Formato y Estilo de Respuesta:
             </View>
           )}
         </ScrollView>
-        <Footer onNavigate={onNavigate} /> 
+        <BottomNavBar onNavigate={onNavigate} /> 
       </ImageBackground>
     </View>
   );
@@ -185,12 +184,12 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   container: {
-    flex: 1, // Asegura que ScrollView tome el espacio disponible
+    flex: 1,
   },
   scrollContent: {
     padding: 20,
-    paddingTop: Platform.OS === 'ios' ? 140 : 120, // Ajustado para el Header
-    paddingBottom: 40, // Espacio para el Footer
+    paddingTop: Platform.OS === 'ios' ? 140 : 120,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
     flexGrow: 1,
   },
   controlsContainer: {
@@ -256,7 +255,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR TAMBIÉN AQUÍ
     minHeight: 200, // Asegura que el placeholder tenga algo de espacio
   },
   placeholderText: {
