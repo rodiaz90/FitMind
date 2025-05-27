@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform, Image, ActivityIndicator, TouchableOpacity } from 'react-native'; // Añadir ActivityIndicator
+import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform, Image, ActivityIndicator, TouchableOpacity, TextInput, Button } from 'react-native'; // Añadir TextInput y Button
 import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
 // import Footer from '../components/Footer';
@@ -16,6 +16,13 @@ export default function Dashboard({ onNavigate }) {
   const [isLoadingNote, setIsLoadingNote] = useState(false); // <--- AÑADIR ESTADO DE CARGA PARA LA NOTA
   const [recommendations, setRecommendations] = useState(''); // <--- NEW STATE FOR RECOMMENDATIONS
   const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false); // <--- NEW STATE FOR LOADING RECOMMENDATIONS
+
+  // <--- ADD MISSING BMI STATE DECLARATIONS HERE --->
+  const [weight, setWeight] = useState('');
+  const [height, setHeight] = useState('');
+  const [bmiApiResult, setBmiApiResult] = useState(null);
+  const [isLoadingBmi, setIsLoadingBmi] = useState(false);
+  const [bmiError, setBmiError] = useState(null);
 
   useEffect(() => {
     const getLocation = () => {
@@ -89,6 +96,7 @@ export default function Dashboard({ onNavigate }) {
         setWeather(null); // Limpiar datos si hay error
       }
     };
+  
 
     // Función para cargar la nota del día actual
     const loadNoteForToday = async () => {
@@ -123,6 +131,49 @@ export default function Dashboard({ onNavigate }) {
       }
       setIsLoadingNote(false);
     };
+
+  // <--- MOVED INSIDE: NEW FUNCTION TO FETCH BMI FROM API --->
+  const fetchBmiFromApi = async () => {
+    if (!weight || !height) {
+      setBmiError('Por favor, introduce peso y altura.');
+      setBmiApiResult(null);
+      return;
+    }
+    setIsLoadingBmi(true);
+    setBmiApiResult(null);
+    setBmiError(null);
+    const apiKey = '1783b5fa-aa0d-48d3-8240-7d327a1a309f'; // Your API Key
+    const apiUrl = `https://api.apiverve.com/v1/bmicalculator?weight=${weight}&height=${height}&unit=metric`;
+
+    try {
+      const response = await fetch(apiUrl, {
+        method: 'GET',
+        headers: {
+          'x-api-key': apiKey,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      });
+      const result = await response.json();
+
+      // Check if the response was successful and if the expected data is present
+      if (response.ok && result.data && result.data.bmi) { 
+        setBmiApiResult(result.data); 
+      } else {
+        // Log the full result for debugging when an error or unexpected format occurs
+        console.error('Error fetching BMI from API. Status:', response.status, 'Response:', result);
+        // Try to provide a more specific error message if available from the API response
+        const apiErrorMessage = result.error || (result.data && result.data.error) || result.message || 'Unknown error';
+        setBmiError(`Error de API: ${apiErrorMessage}`);
+        setBmiApiResult(null);
+      }
+    } catch (error) {
+      console.error('Network error fetching BMI:', error);
+      setBmiError('Error de red. Verifica tu conexión e inténtalo de nuevo.');
+      setBmiApiResult(null);
+    }
+    setIsLoadingBmi(false);
+  };
 
   const chartData = {
     labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
@@ -187,6 +238,46 @@ export default function Dashboard({ onNavigate }) {
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.gridContainer}>
+            {/* Card for API Based BMI Calculator */}
+            {renderCard('Calculadora IMC', 
+              <View>
+                <View style={styles.inputRow}>
+                  <Text style={styles.label}>Peso (kg):</Text>
+                  <TextInput
+                    style={styles.input}
+                    keyboardType="numeric"
+                    value={weight} // This now correctly refers to the state variable
+                    onChangeText={setWeight} // This now correctly refers to the state setter
+                    placeholder="Ej: 70"
+                  />
+                </View>
+                <View style={styles.inputRow}>
+                  <Text style={styles.label}>Altura (cm):</Text>
+                  <TextInput
+                    style={styles.input}
+                    keyboardType="numeric"
+                    value={height} // This now correctly refers to the state variable
+                    onChangeText={setHeight} // This now correctly refers to the state setter
+                    placeholder="Ej: 170"
+                  />
+                </View>
+                <Button title="Calcular IMC" onPress={fetchBmiFromApi} disabled={isLoadingBmi} color="#800020" />
+                
+                {isLoadingBmi && <ActivityIndicator size="large" color="#800020" style={{marginTop: 15}}/>}
+                {bmiError && <Text style={styles.errorTextBmi}>{bmiError}</Text>}
+                
+                {/* Ensure bmiApiResult is checked and properties exist before accessing */}
+                {bmiApiResult && bmiApiResult.bmi && (
+                  <View style={styles.resultContainerApi}>
+                    <Text style={styles.resultValueApi}>IMC: {parseFloat(bmiApiResult.bmi).toFixed(2)}</Text>
+                    <Text style={styles.resultTextApi}><Text style={styles.boldText}>Riesgo:</Text> {bmiApiResult.risk}</Text>
+                    <Text style={styles.resultTextApi}><Text style={styles.boldText}>Resumen:</Text> {bmiApiResult.summary}</Text>
+                    <Text style={styles.resultTextApi}><Text style={styles.boldText}>Recomendación:</Text> {bmiApiResult.recommendation}</Text>
+                  </View>
+                )}
+              </View>
+            )}
+
             {locationError && renderCard('Error de Ubicación', 
               <Text style={styles.errorText}>{locationError}</Text>
             )}
@@ -268,6 +359,13 @@ export default function Dashboard({ onNavigate }) {
     </View>
   );
 };
+
+const renderCard = (title, children, style = {}) => (
+  <View style={[styles.card, style]}>
+    <Text style={styles.cardTitle}>{title}</Text>
+    {children}
+  </View>
+);
 
 const styles = StyleSheet.create({
   mainContainer: {
@@ -369,6 +467,57 @@ const styles = StyleSheet.create({
     width: 25, // Adjust size as needed
     height: 25, // Adjust size as needed
   },
+  // BMI Calculator Styles (some might be reusable or need adjustment)
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12, // Increased margin
+  },
+  label: {
+    fontSize: 16,
+    color: '#333',
+    marginRight: 10,
+    width: 90, // Adjusted width
+  },
+  input: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ccc',
+    paddingVertical: 8, // Adjusted padding
+    paddingHorizontal: 10, // Adjusted padding
+    borderRadius: 5,
+    fontSize: 16,
+    backgroundColor: '#fff', // Added background color
+  },
+  errorTextBmi: {
+    color: 'red',
+    fontSize: 15,
+    textAlign: 'center',
+    marginTop: 10,
+  },
+  resultContainerApi: {
+    marginTop: 20,
+    padding: 15,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)', // Light background for results
+    borderRadius: 8,
+  },
+  resultValueApi: {
+    fontSize: 22, // Larger for BMI value
+    fontWeight: 'bold',
+    color: '#800020', // Theme color
+    textAlign: 'center',
+    marginBottom: 10,
+  },
+  resultTextApi: {
+    fontSize: 15, // Slightly larger for readability
+    color: '#333',
+    marginBottom: 8, // Spacing between lines
+    lineHeight: 22, // Improved line height
+  },
+  boldText: {
+    fontWeight: 'bold',
+  },
+  // Ensure other styles are not duplicated if they exist
   container: { // Estilo para ScrollView
     flex: 1, // Asegura que ScrollView tome el espacio disponible
   },
@@ -402,3 +551,4 @@ const styles = StyleSheet.create({
     borderRadius: 16,
   }
 });
+
