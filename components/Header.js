@@ -56,14 +56,13 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
         </Pressable>
 
         <Pressable 
-          style={[styles.logoutButton, isPressed && styles.logoutButtonPressed]}
+          style={[styles.logoutButton, isPressed && styles.logoutButtonPressed]} // Aplicamos estilos al Pressable
           onPressIn={() => setIsPressed(true)}
           onPressOut={() => setIsPressed(false)}
           onPress={handleLogout}
+          testID="logout-button" // Añadido para facilitar las pruebas si es necesario
         >
-          <Text style={[styles.logoutText, isPressed && styles.logoutTextPressed]}>
-            Cerrar Sesión
-          </Text>
+          <MaterialIcons name="logout" size={25} color="#800020" /> 
         </Pressable>
       </View>
 
@@ -94,22 +93,10 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
               <Text style={styles.menuText}>Inicio</Text>
             </Pressable>
             <Pressable style={styles.menuItem} onPress={() => {
-              onNavigate('rutinasGuardadas'); // <--- CAMBIAR AQUÍ
-              toggleMenu();                   // <--- AÑADIR ESTO
-            }}>
-              <Text style={styles.menuText}>Mis Rutinas</Text>{/* <--- CAMBIAR TEXTO AQUÍ */}
-            </Pressable>
-            <Pressable style={styles.menuItem} onPress={() => {
-              onNavigate('rutina');
+              onNavigate('rutinasGuardadas');
               toggleMenu();
             }}>
-              <Text style={styles.menuText}>Crear Rutina</Text>
-            </Pressable>
-            <Pressable style={styles.menuItem} onPress={() => {
-              onNavigate('dieta'); 
-              toggleMenu();
-            }}>
-              <Text style={styles.menuText}>Crear Dieta</Text>
+              <Text style={styles.menuText}>Mis Rutinas</Text>
             </Pressable>
             <Pressable style={styles.menuItem} onPress={() => { 
               onNavigate('calendario'); 
@@ -123,14 +110,17 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
             }}>
               <Text style={styles.menuText}>Ejercicios</Text>
             </Pressable>
-            <Pressable style={styles.menuItem} onPress={() => {}}>
-              <Text style={styles.menuText}>Progreso</Text>
-            </Pressable>
             <Pressable style={styles.menuItem} onPress={() => {
-              onNavigate('profile');
+              onNavigate('rutina');
               toggleMenu();
             }}>
-              <Text style={styles.menuText}>Perfil</Text>
+              <Text style={styles.menuText}>Crear Rutina</Text>
+            </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('dieta'); 
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Crear Dieta</Text>
             </Pressable>
             <Pressable style={styles.menuItem} onPress={() => {
               onNavigate('chat'); 
@@ -138,6 +128,13 @@ export const Header = ({ isLoggedIn, onNavigate, userData }) => {
             }}>
               <Text style={styles.menuText}>Chat IA</Text>
             </Pressable>
+            <Pressable style={styles.menuItem} onPress={() => {
+              onNavigate('profile');
+              toggleMenu();
+            }}>
+              <Text style={styles.menuText}>Perfil</Text>
+            </Pressable>
+            {/* El enlace de Progreso ha sido eliminado */}
           </ScrollView>
           
           <Footer onNavigate={(screen) => {
@@ -181,6 +178,18 @@ const styles = StyleSheet.create({
     height: '90%',
     resizeMode: 'contain',
   },
+  logoutButton: { // Estilo para el botón de logout (el Pressable que envuelve el icono)
+    padding: 8, // Un padding para que el área táctil sea un poco más grande que el icono
+    borderRadius: 20, // Opcional: para hacerlo circular si se desea un fondo
+    // backgroundColor: 'transparent', // Por defecto es transparente
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 5, // Un pequeño margen a la derecha si es necesario
+  },
+  logoutButtonPressed: {
+    backgroundColor: 'rgba(0, 0, 0, 0.1)', // Un feedback visual sutil al presionar
+  },
+  // Los estilos logoutText y logoutTextPressed ya no son necesarios y pueden eliminarse
   overlay: {
     position: 'absolute',
     top: 0,
@@ -232,18 +241,15 @@ const styles = StyleSheet.create({
   },
   logoutButton: {
     backgroundColor: 'transparent',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    paddingVertical: 0,
+    paddingHorizontal: 0,
     borderRadius: 25,
-    borderWidth: 2,
+    borderWidth: 0,
     borderColor: '#800020',
-    minWidth: 100,
+    minWidth: 40,
     height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  logoutButtonPressed: {
-    backgroundColor: '#800020',
   },
   logoutText: {
     color: '#800020',

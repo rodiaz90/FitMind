@@ -35,18 +35,20 @@ const styles = StyleSheet.create({
   },
   navBar: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
+    justifyContent: 'center', // Cambiado de 'space-around' a 'center'
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.95)', // Light background for buttons
     height: Platform.OS === 'ios' ? 65 : 60, // Increased height for interactive area
     // borderTopWidth: 1, // Optional: if you want a separator line above the light part
     // borderTopColor: '#e0e0e0', // Optional: color for the separator
+    paddingHorizontal: 20, // Añadido para dar un respiro en los bordes
   },
   navButton: {
-    flex: 1,
+    // flex: 1, // Comentado o eliminado para que no ocupen todo el espacio
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10, // Keep or adjust as needed for icon vertical centering
+    paddingVertical: 10, 
+    marginHorizontal: 42, // Añadido para separar los botones entre sí
   },
   icon: {
     width: 32, // Increased icon size
