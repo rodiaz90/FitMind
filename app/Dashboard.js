@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform, Image, ActivityIndicator } from 'react-native'; // Añadir ActivityIndicator
+import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform, Image, ActivityIndicator, TouchableOpacity } from 'react-native'; // Añadir ActivityIndicator
 import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
 // import Footer from '../components/Footer';
 import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
 import { supabase } from '../lib/supabase'; // <--- AÑADIR IMPORTACIÓN DE SUPABASE
+import { sendMessageToChatGPT } from '../chatGptService'; // <--- IMPORT CHATGPT SERVICE
 
 export default function Dashboard({ onNavigate }) {
   const screenWidth = Dimensions.get('window').width;
@@ -13,6 +14,8 @@ export default function Dashboard({ onNavigate }) {
   const [user, setUser] = useState(null); // <--- AÑADIR ESTADO PARA EL USUARIO
   const [dailyNote, setDailyNote] = useState(''); // <--- AÑADIR ESTADO PARA LA NOTA DIARIA
   const [isLoadingNote, setIsLoadingNote] = useState(false); // <--- AÑADIR ESTADO DE CARGA PARA LA NOTA
+  const [recommendations, setRecommendations] = useState(''); // <--- NEW STATE FOR RECOMMENDATIONS
+  const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false); // <--- NEW STATE FOR LOADING RECOMMENDATIONS
 
   useEffect(() => {
     const getLocation = () => {
@@ -56,7 +59,11 @@ export default function Dashboard({ onNavigate }) {
     if (user) {
       loadNoteForToday();
     }
-  }, [user]);
+    // Fetch recommendations when weather data is available
+    if (weather) {
+      fetchRecommendations();
+    }
+  }, [user, weather]); // Add weather to dependency array
 
   const fetchWeatherData = async (latitude, longitude) => {
       const apiKey = 'ecb578893ae260dcbdd3a17edb658f33'; // <-- AQUÍ VA TU API KEY
@@ -145,6 +152,29 @@ export default function Dashboard({ onNavigate }) {
     </View>
   );
 
+  // <--- NEW FUNCTION TO FETCH RECOMMENDATIONS --->
+  const fetchRecommendations = async () => {
+    setIsLoadingRecommendations(true);
+    setRecommendations('');
+    try {
+      const currentTime = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      let prompt = `Eres un asesor de fitness y bienestar. Basado en la siguiente información, proporciona una recomendación concisa (máximo 3 líneas) para actividad física o bienestar hoy. Considera la hora actual: ${currentTime}.`;
+
+      if (weather) {
+        prompt += ` Condiciones climáticas actuales: ${weather.description}, temperatura de ${weather.temp}°C.`;
+      }
+      // TODO: Add pollen data to prompt when available
+      prompt += ' Evita saludos o introducciones, ve directo a la recomendación.';
+
+      const reply = await sendMessageToChatGPT(prompt);
+      setRecommendations(reply.split('\n').slice(0, 3).join('\n')); // Take up to 3 lines
+    } catch (error) {
+      console.error("Error fetching recommendations:", error);
+      setRecommendations('No se pudieron cargar las recomendaciones.');
+    }
+    setIsLoadingRecommendations(false);
+  };
+
   return (
     <View style={styles.mainContainer}>
       <ImageBackground 
@@ -174,6 +204,13 @@ export default function Dashboard({ onNavigate }) {
                 </View>
               </View>
             ) : renderCard('Tiempo Actual', <Text>Cargando datos del tiempo...</Text>)}
+            {renderCard('Notas del Día', 
+              isLoadingNote ? (
+                <ActivityIndicator size="small" color="#800020" />
+              ) : (
+                <Text style={styles.noteText}>{dailyNote}</Text>
+              )
+            )}
             {renderCard('Rutina Activa', 
               <View>
               </View>
@@ -196,8 +233,17 @@ export default function Dashboard({ onNavigate }) {
               { height: 300 }
             )}
   
-            {renderCard('Estadísticas Físicas', 
+            {/* <--- MODIFIED CARD FOR RECOMMENDATIONS ---> */}
+            {renderCard('Recomendaciones', 
               <View>
+                {isLoadingRecommendations ? (
+                  <ActivityIndicator size="small" color="#800020" />
+                ) : (
+                  <Text style={styles.recommendationText}>{recommendations}</Text>
+                )}
+                <TouchableOpacity onPress={fetchRecommendations} style={styles.refreshButton}>
+                  <Image source={require('../assets/rayo.png')} style={styles.refreshIcon} />
+                </TouchableOpacity>
               </View>
             )}
   
@@ -214,13 +260,6 @@ export default function Dashboard({ onNavigate }) {
             {renderCard('Notas Personales', 
               <View>
               </View>
-            )}
-            {renderCard('Notas del Día', 
-              isLoadingNote ? (
-                <ActivityIndicator size="small" color="#800020" />
-              ) : (
-                <Text style={styles.noteText}>{dailyNote}</Text>
-              )
             )}
           </View>
         </ScrollView>
@@ -281,6 +320,54 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333', // Match other card text or choose as desired
     marginBottom: 5, // Add some spacing between lines
+  },
+  container: { // Estilo para ScrollView
+    flex: 1, // Asegura que ScrollView tome el espacio disponible
+  },
+  scrollContent: {
+    padding: 16,
+    paddingTop: Platform.OS === 'ios' ? 140 : 120,
+    paddingBottom: Platform.OS === 'ios' ? 100 : 80, // <--- AJUSTAR PADDING INFERIOR
+    flexGrow: 1, // Importante para que el contenido pueda crecer
+  },
+  gridContainer: {
+    gap: 24,
+    marginBottom: 40,
+    flex: 1, // Asegura que el contenedor de tarjetas tome el espacio necesario
+  },
+  card: {
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 10,
+    padding: 16,
+    minHeight: 100, // Adjusted minHeight for weather card, can be tuned
+    maxHeight: 300,
+    marginVertical: 8, // Añadido margen vertical a las tarjetas
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: '#333',
+  },
+  chart: {
+    marginVertical: 8,
+    borderRadius: 16,
+  },
+  recommendationText: {
+    fontSize: 14, // Slightly smaller for recommendations
+    color: '#333',
+    marginBottom: 10, // Space before the button
+    textAlign: 'center',
+    minHeight: 50, // Ensure space for 3 lines approx
+  },
+  refreshButton: {
+    alignSelf: 'center',
+    marginTop: 10,
+    padding: 8,
+  },
+  refreshIcon: {
+    width: 25, // Adjust size as needed
+    height: 25, // Adjust size as needed
   },
   container: { // Estilo para ScrollView
     flex: 1, // Asegura que ScrollView tome el espacio disponible
