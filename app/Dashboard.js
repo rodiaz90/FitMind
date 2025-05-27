@@ -1,12 +1,121 @@
-import React from 'react';
-import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, ScrollView, StyleSheet, ImageBackground, Dimensions, Platform, Image, ActivityIndicator } from 'react-native'; // Añadir ActivityIndicator
 import { LineChart } from 'react-native-chart-kit';
 import Header from '../components/Header';
 // import Footer from '../components/Footer';
 import BottomNavBar from '../components/BottomNavBar'; // <--- AÑADIR IMPORTACIÓN
+import { supabase } from '../lib/supabase'; // <--- AÑADIR IMPORTACIÓN DE SUPABASE
 
 export default function Dashboard({ onNavigate }) {
   const screenWidth = Dimensions.get('window').width;
+  const [weather, setWeather] = useState(null);
+  const [locationError, setLocationError] = useState(null);
+  const [user, setUser] = useState(null); // <--- AÑADIR ESTADO PARA EL USUARIO
+  const [dailyNote, setDailyNote] = useState(''); // <--- AÑADIR ESTADO PARA LA NOTA DIARIA
+  const [isLoadingNote, setIsLoadingNote] = useState(false); // <--- AÑADIR ESTADO DE CARGA PARA LA NOTA
+
+  useEffect(() => {
+    const getLocation = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            setLocationError(null);
+            fetchWeatherData(position.coords.latitude, position.coords.longitude);
+          },
+          (error) => {
+            console.error("Error Code = " + error.code + " - " + error.message);
+            setLocationError(error.message);
+            // Fallback a Berlín si falla la geolocalización o es denegada
+            fetchWeatherData(52.52, 13.41); 
+          }
+        );
+      } else {
+        console.error("Geolocation is not supported by this browser.");
+        setLocationError("La geolocalización no es compatible con este navegador.");
+        // Fallback a Berlín si la geolocalización no es compatible
+        fetchWeatherData(52.52, 13.41); 
+      }
+    };
+
+    const fetchUserData = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        console.error('Error fetching user session for Dashboard notes:', error.message);
+        setUser(null);
+      } else {
+        setUser(data.user);
+      }
+    };
+
+    fetchUserData();
+    getLocation();
+  }, []);
+
+  // useEffect para cargar la nota cuando el usuario esté disponible
+  useEffect(() => {
+    if (user) {
+      loadNoteForToday();
+    }
+  }, [user]);
+
+  const fetchWeatherData = async (latitude, longitude) => {
+      const apiKey = 'ecb578893ae260dcbdd3a17edb658f33'; // <-- AQUÍ VA TU API KEY
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric&lang=es`;
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        if (response.ok) {
+          setWeather({
+            temp: data.main.temp,
+            description: data.weather[0].description,
+            icon: data.weather[0].icon,
+            windSpeed: data.wind.speed,
+            humidity: data.main.humidity,
+            city: data.name,
+          });
+        } else {
+          console.error("Error al obtener datos del clima: ", data.message);
+          setWeather(null); // Limpiar datos si hay error
+        }
+      } catch (error) {
+        console.error("Failed to fetch weather data", error);
+        setWeather(null); // Limpiar datos si hay error
+      }
+    };
+
+    // Función para cargar la nota del día actual
+    const loadNoteForToday = async () => {
+      if (!user) return;
+      setIsLoadingNote(true);
+      setDailyNote('');
+      const todayDateString = new Date().toISOString().split('T')[0];
+
+      try {
+        // Remove .single() and handle the array of results
+        const result = await supabase
+          .from('calendar_notes')
+          .select('note_content')
+          .eq('user_id', user.id)
+          .eq('date', todayDateString);
+
+        // The custom supabase client returns an object like { data: [], error: null } 
+        // or { data: null, error: { message: '...' } }
+        if (result.error) {
+          console.error('Error al cargar la nota del día en Dashboard (backend):', result.error);
+          setDailyNote('Error al cargar la nota.');
+        } else if (result.data && result.data.length > 0) {
+          // If data exists and is not an empty array, take the first note
+          setDailyNote(result.data[0].note_content || 'No hay notas para hoy.');
+        } else {
+          // No error, but no data or empty data array means no note for today
+          setDailyNote('No hay notas para hoy.');
+        }
+      } catch (err) { // This catch is for network errors or issues in the supabase.js client promise itself
+        console.error('Excepción al cargar la nota del día en Dashboard (catch):', err);
+        setDailyNote('Error al conectar para cargar la nota.');
+      }
+      setIsLoadingNote(false);
+    };
 
   const chartData = {
     labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'],
@@ -48,6 +157,23 @@ export default function Dashboard({ onNavigate }) {
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.gridContainer}>
+            {locationError && renderCard('Error de Ubicación', 
+              <Text style={styles.errorText}>{locationError}</Text>
+            )}
+            {weather ? renderCard('Tiempo Actual en ' + weather.city, 
+              <View style={styles.weatherContentContainer}>
+                <Image 
+                  style={styles.weatherIcon}
+                  source={{ uri: `https://openweathermap.org/img/wn/${weather.icon}@2x.png` }}
+                />
+                <View style={styles.weatherDetailsContainer}>
+                  <Text style={styles.weatherTemp}>{weather.temp.toFixed(1)}°C</Text>
+                  <Text style={styles.weatherDescription}>{weather.description.charAt(0).toUpperCase() + weather.description.slice(1)}</Text>
+                  <Text style={styles.weatherInfo}>Humedad: {weather.humidity}%</Text>
+                  <Text style={styles.weatherInfo}>Viento: {(weather.windSpeed * 3.6).toFixed(1)} km/h</Text>
+                </View>
+              </View>
+            ) : renderCard('Tiempo Actual', <Text>Cargando datos del tiempo...</Text>)}
             {renderCard('Rutina Activa', 
               <View>
               </View>
@@ -89,6 +215,13 @@ export default function Dashboard({ onNavigate }) {
               <View>
               </View>
             )}
+            {renderCard('Notas del Día', 
+              isLoadingNote ? (
+                <ActivityIndicator size="small" color="#800020" />
+              ) : (
+                <Text style={styles.noteText}>{dailyNote}</Text>
+              )
+            )}
           </View>
         </ScrollView>
         <BottomNavBar onNavigate={onNavigate} /> 
@@ -105,6 +238,49 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     height: '100%',
+  },
+  weatherContentContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  weatherIcon: {
+    width: 80, // Ajusta según sea necesario
+    height: 80, // Ajusta según sea necesario
+    marginRight: 15,
+  },
+  weatherDetailsContainer: {
+    flex: 1,
+  },
+  weatherTemp: {
+    fontSize: 28, // Más grande para la temperatura
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  weatherDescription: {
+    fontSize: 16,
+    color: '#555',
+    fontStyle: 'italic',
+    marginBottom: 5,
+  },
+  weatherInfo: {
+    fontSize: 14,
+    color: '#333',
+    marginBottom: 3,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 16,
+  },
+  noteText: { // Estilo para el texto de la nota
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center', // O como prefieras alinearlo
+  },
+  // Removed weatherContainer style as it's no longer absolutely positioned
+  weatherCardText: { // New style for text inside the weather card
+    fontSize: 16,
+    color: '#333', // Match other card text or choose as desired
+    marginBottom: 5, // Add some spacing between lines
   },
   container: { // Estilo para ScrollView
     flex: 1, // Asegura que ScrollView tome el espacio disponible
@@ -124,7 +300,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderRadius: 10,
     padding: 16,
-    minHeight: 200,
+    minHeight: 100, // Adjusted minHeight for weather card, can be tuned
     maxHeight: 300,
     marginVertical: 8, // Añadido margen vertical a las tarjetas
   },
