@@ -23,6 +23,9 @@ export default function Dashboard({ onNavigate }) {
   const [bmiApiResult, setBmiApiResult] = useState(null);
   const [isLoadingBmi, setIsLoadingBmi] = useState(false);
   const [bmiError, setBmiError] = useState(null);
+  // <--- NEW STATES FOR AI BMI ANALYSIS --->
+  const [aiBmiAnalysis, setAiBmiAnalysis] = useState('');
+  const [isLoadingAiBmiAnalysis, setIsLoadingAiBmiAnalysis] = useState(false);
 
   useEffect(() => {
     const getLocation = () => {
@@ -137,11 +140,13 @@ export default function Dashboard({ onNavigate }) {
     if (!weight || !height) {
       setBmiError('Por favor, introduce peso y altura.');
       setBmiApiResult(null);
+      setAiBmiAnalysis(''); // Clear previous AI analysis
       return;
     }
     setIsLoadingBmi(true);
     setBmiApiResult(null);
     setBmiError(null);
+    setAiBmiAnalysis(''); // Clear previous AI analysis
     const apiKey = '1783b5fa-aa0d-48d3-8240-7d327a1a309f'; // Your API Key
     const apiUrl = `https://api.apiverve.com/v1/bmicalculator?weight=${weight}&height=${height}&unit=metric`;
 
@@ -156,13 +161,12 @@ export default function Dashboard({ onNavigate }) {
       });
       const result = await response.json();
 
-      // Check if the response was successful and if the expected data is present
       if (response.ok && result.data && result.data.bmi) { 
         setBmiApiResult(result.data); 
+        // <--- CALL FUNCTION TO GET AI ANALYSIS --->
+        fetchAiBmiAnalysis(result.data);
       } else {
-        // Log the full result for debugging when an error or unexpected format occurs
         console.error('Error fetching BMI from API. Status:', response.status, 'Response:', result);
-        // Try to provide a more specific error message if available from the API response
         const apiErrorMessage = result.error || (result.data && result.data.error) || result.message || 'Unknown error';
         setBmiError(`Error de API: ${apiErrorMessage}`);
         setBmiApiResult(null);
@@ -173,6 +177,23 @@ export default function Dashboard({ onNavigate }) {
       setBmiApiResult(null);
     }
     setIsLoadingBmi(false);
+  };
+
+  // <--- NEW FUNCTION TO FETCH AI BMI ANALYSIS --->
+  const fetchAiBmiAnalysis = async (bmiData) => {
+    setIsLoadingAiBmiAnalysis(true);
+    setAiBmiAnalysis('');
+    try {
+      const bmiText = `Datos del IMC: IMC=${bmiData.bmi}, Riesgo=${bmiData.risk}, Resumen=${bmiData.summary}, Recomendación general de la API=${bmiData.recommendation}`;
+      const prompt = `Eres un asesor de fitness y bienestar. Basado en los siguientes datos del IMC, proporciona un análisis del estado del usuario y recomendaciones personalizadas en español. La respuesta debe ser concisa, en un máximo de 5 líneas y en un tono amigable y motivador. No incluyas saludos ni despedidas, ve directo al análisis y recomendaciones. Datos: ${bmiText}`;
+
+      const reply = await sendMessageToChatGPT(prompt);
+      setAiBmiAnalysis(reply.split('\n').slice(0, 5).join('\n'));
+    } catch (error) {
+      console.error("Error fetching AI BMI analysis:", error);
+      setAiBmiAnalysis('No se pudo obtener el análisis de la IA.');
+    }
+    setIsLoadingAiBmiAnalysis(false);
   };
 
   const chartData = {
@@ -238,46 +259,7 @@ export default function Dashboard({ onNavigate }) {
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.gridContainer}>
-            {/* Card for API Based BMI Calculator */}
-            {renderCard('Calculadora IMC', 
-              <View>
-                <View style={styles.inputRow}>
-                  <Text style={styles.label}>Peso (kg):</Text>
-                  <TextInput
-                    style={styles.input}
-                    keyboardType="numeric"
-                    value={weight} // This now correctly refers to the state variable
-                    onChangeText={setWeight} // This now correctly refers to the state setter
-                    placeholder="Ej: 70"
-                  />
-                </View>
-                <View style={styles.inputRow}>
-                  <Text style={styles.label}>Altura (cm):</Text>
-                  <TextInput
-                    style={styles.input}
-                    keyboardType="numeric"
-                    value={height} // This now correctly refers to the state variable
-                    onChangeText={setHeight} // This now correctly refers to the state setter
-                    placeholder="Ej: 170"
-                  />
-                </View>
-                <Button title="Calcular IMC" onPress={fetchBmiFromApi} disabled={isLoadingBmi} color="#800020" />
-                
-                {isLoadingBmi && <ActivityIndicator size="large" color="#800020" style={{marginTop: 15}}/>}
-                {bmiError && <Text style={styles.errorTextBmi}>{bmiError}</Text>}
-                
-                {/* Ensure bmiApiResult is checked and properties exist before accessing */}
-                {bmiApiResult && bmiApiResult.bmi && (
-                  <View style={styles.resultContainerApi}>
-                    <Text style={styles.resultValueApi}>IMC: {parseFloat(bmiApiResult.bmi).toFixed(2)}</Text>
-                    <Text style={styles.resultTextApi}><Text style={styles.boldText}>Riesgo:</Text> {bmiApiResult.risk}</Text>
-                    <Text style={styles.resultTextApi}><Text style={styles.boldText}>Resumen:</Text> {bmiApiResult.summary}</Text>
-                    <Text style={styles.resultTextApi}><Text style={styles.boldText}>Recomendación:</Text> {bmiApiResult.recommendation}</Text>
-                  </View>
-                )}
-              </View>
-            )}
-
+ 
             {locationError && renderCard('Error de Ubicación', 
               <Text style={styles.errorText}>{locationError}</Text>
             )}
@@ -295,36 +277,7 @@ export default function Dashboard({ onNavigate }) {
                 </View>
               </View>
             ) : renderCard('Tiempo Actual', <Text>Cargando datos del tiempo...</Text>)}
-            {renderCard('Notas del Día', 
-              isLoadingNote ? (
-                <ActivityIndicator size="small" color="#800020" />
-              ) : (
-                <Text style={styles.noteText}>{dailyNote}</Text>
-              )
-            )}
-            {renderCard('Rutina Activa', 
-              <View>
-              </View>
-            )}
-  
-            {renderCard('Calendario de Entrenamientos', 
-              <View>
-              </View>
-            )}
-  
-            {renderCard('Progreso de Entrenamientos', 
-              <LineChart
-                data={chartData}
-                width={screenWidth - 60}
-                height={220}
-                chartConfig={chartConfig}
-                bezier
-                style={styles.chart}
-              />,
-              { height: 300 }
-            )}
-  
-            {/* <--- MODIFIED CARD FOR RECOMMENDATIONS ---> */}
+
             {renderCard('Recomendaciones', 
               <View>
                 {isLoadingRecommendations ? (
@@ -337,21 +290,61 @@ export default function Dashboard({ onNavigate }) {
                 </TouchableOpacity>
               </View>
             )}
-  
-            {renderCard('Resumen Semanal', 
+
+            {renderCard('Notas del Día', 
+              isLoadingNote ? (
+                <ActivityIndicator size="small" color="#800020" />
+              ) : (
+                <Text style={styles.noteText}>{dailyNote}</Text>
+              )
+            )}
+            
+            {/* 4º Card: Calculadora IMC (sin el análisis de IA aquí) */}
+            {renderCard('Calculadora IMC', // Título actualizado para reflejar solo la calculadora
               <View>
+                <View style={styles.inputRow}>
+                  <Text style={styles.label}>Peso (kg):</Text>
+                  <TextInput
+                    style={styles.input}
+                    keyboardType="numeric"
+                    value={weight} 
+                    onChangeText={setWeight} 
+                    placeholder="Ej: 70"
+                  />
+                </View>
+                <View style={styles.inputRow}>
+                  <Text style={styles.label}>Altura (cm):</Text>
+                  <TextInput
+                    style={styles.input}
+                    keyboardType="numeric"
+                    value={height} 
+                    onChangeText={setHeight} 
+                    placeholder="Ej: 170"
+                  />
+                </View>
+                <Button title="Calcular y Analizar IMC" onPress={fetchBmiFromApi} disabled={isLoadingBmi || isLoadingAiBmiAnalysis} color="#800020" />
+                
+                {isLoadingBmi && <ActivityIndicator size="large" color="#800020" style={{marginTop: 15}}/>}
+                {bmiError && <Text style={styles.errorTextBmi}>{bmiError}</Text>}
+                
+                {/* El análisis de IA ya no se muestra aquí */}
               </View>
             )}
-  
-            {renderCard('Recordatorios', 
-              <View>
-              </View>
+
+            {isLoadingAiBmiAnalysis && !bmiError && 
+              renderCard('Análisis IA en Progreso...', 
+                <ActivityIndicator size="small" color="#0000ff" style={{marginTop: 10}}/>
+              )
+            }
+            {aiBmiAnalysis && !bmiError && (
+              renderCard('Análisis y Recomendaciones IA', 
+                <View style={styles.aiAnalysisContentContainer}> {/* Usaremos un estilo específico o el aiAnalysisContainer si es adecuado */}
+                  {/* <Text style={styles.aiAnalysisTitle}>Análisis y Recomendaciones IA:</Text> // El título ya está en renderCard */}
+                  <Text style={styles.aiAnalysisText}>{aiBmiAnalysis}</Text>
+                </View>
+              )
             )}
-  
-            {renderCard('Notas Personales', 
-              <View>
-              </View>
-            )}
+            
           </View>
         </ScrollView>
         <BottomNavBar onNavigate={onNavigate} /> 
@@ -438,7 +431,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 16,
     minHeight: 100, // Adjusted minHeight for weather card, can be tuned
-    maxHeight: 300,
+    // maxHeight: 300, // <--- ELIMINAR ESTA LÍNEA
     marginVertical: 8, // Añadido margen vertical a las tarjetas
   },
   cardTitle: {
@@ -494,6 +487,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textAlign: 'center',
     marginTop: 10,
+  },
+  // <--- NEW STYLES FOR AI BMI ANALYSIS DISPLAY --->
+  aiAnalysisContainer: {
+    marginTop: 20,
+    padding: 15,
+    backgroundColor: 'rgba(230, 230, 250, 0.9)', // Light lavender background
+    borderRadius: 8,
+  },
+  aiAnalysisTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    marginBottom: 8,
+  },
+  aiAnalysisText: {
+    fontSize: 14,
+    color: '#333',
+    lineHeight: 20,
   },
   resultContainerApi: {
     marginTop: 20,

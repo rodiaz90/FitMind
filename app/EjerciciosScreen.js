@@ -270,9 +270,6 @@ export default function EjerciciosScreen({ onNavigate }) {
           style={styles.container}
           contentContainerStyle={styles.scrollContent}
         >
-          <View style={styles.titleCard}>
-            <Text style={styles.title}>Listado de Ejercicios</Text>
-          </View>
 
           <View style={styles.filterContainer}>
             <ScrollView 
